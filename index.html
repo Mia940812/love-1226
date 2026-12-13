@@ -1,0 +1,3230 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>我們的小宇宙 · 12·26 一週年珍藏版</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: 浪漫襯線與手寫字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase Compat SDK (Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', '"Playfair Display"', 'serif'],
+            handwriting: ['"ZCOOL XiaoWei"', '"Caveat"', 'cursive'],
+          },
+          colors: {
+            cream: '#FFFBF7',
+            blush: '#FADADD',
+            roseGold: '#D48C94',
+            deepRose: '#9E4758',
+            lavender: '#EAE4F2',
+            champagne: '#F5E6D3',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 全域溫柔奶油粉紫漸層背景 */
+    body {
+      background: linear-gradient(135deg, #FFF9F5 0%, #FDECEF 48%, #F3ECF8 100%);
+      color: #4A353B;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 磨砂玻璃卡片 (Glassmorphism) */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 32px -8px rgba(180, 120, 135, 0.14);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(244, 214, 220, 0.78);
+    }
+
+    /* 3D 火漆印情書信封動畫 */
+    .envelope-wrapper {
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .envelope-box {
+      position: relative;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wax-seal {
+      transition: all 0.5s ease;
+      box-shadow: 0 6px 16px rgba(158, 71, 88, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+      transform: scale(0.5) translateY(-16px);
+      pointer-events: none;
+    }
+
+    .letter-paper {
+      transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(10px);
+      background: linear-gradient(180deg, rgba(255,253,253,0.96) 0%, rgba(255,247,249,0.94) 100%);
+      box-shadow: inset 0 0 24px rgba(244, 210, 218, 0.25);
+    }
+
+    .envelope-wrapper.opened .letter-paper {
+      max-height: 3600px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 拍立得相框質感 */
+    .polaroid-card {
+      background: #FFFFFF;
+      padding: 10px 10px 22px 10px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px -5px rgba(120, 80, 90, 0.16), 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .polaroid-card:hover, .polaroid-card:active {
+      transform: scale(1.02) rotate(0deg) !important;
+      box-shadow: 0 16px 32px -6px rgba(158, 71, 88, 0.24);
+      z-index: 10;
+    }
+
+    /* 紙膠帶裝飾 */
+    .washi-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 66px;
+      height: 18px;
+      background: rgba(245, 200, 208, 0.72);
+      backdrop-filter: blur(2px);
+      border-left: 1px dashed rgba(255, 255, 255, 0.7);
+      border-right: 1px dashed rgba(255, 255, 255, 0.7);
+      z-index: 5;
+    }
+
+    /* 頁面切換動畫 */
+    .tab-pane {
+      display: none;
+      animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 心跳微動畫 */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.22); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.14); }
+      60% { transform: scale(1); }
+    }
+    .animate-heartbeat {
+      animation: heartbeat 2.2s infinite ease-in-out;
+    }
+
+    /* 黑膠唱片旋轉動畫 */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-vinyl {
+      animation: spinSlow 8s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    /* 信紙橫線背景 */
+    .lined-paper {
+      background-image: linear-gradient(transparent 95%, rgba(212, 140, 148, 0.18) 96%);
+      background-size: 100% 2.1rem;
+      line-height: 2.1rem;
+    }
+
+    /* 12·26 寵愛兌換券撕邊質感 */
+    .coupon-ticket {
+      position: relative;
+      background: linear-gradient(135deg, #FFFDF9 0%, #FFF3F6 100%);
+      border: 1.5px dashed #E598A6;
+    }
+    .coupon-ticket::before,
+    .coupon-ticket::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      background: #FDECEF;
+      border-radius: 9999px;
+      transform: translateY(-50%);
+      border: 1.5px dashed #E598A6;
+    }
+    .coupon-ticket::before { left: -9px; }
+    .coupon-ticket::after { right: -9px; }
+
+    /* 隱藏捲軸 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 12·26 一週年高級感燙金漸層與微光卡片 */
+    .gold-shimmer-text {
+      background: linear-gradient(120deg, #9E4758 0%, #C87D55 38%, #8A3B4B 72%, #B86B77 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .anniv-hero-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.94) 0%, rgba(255,243,247,0.90) 55%, rgba(246,238,253,0.92) 100%);
+      border: 1.5px solid rgba(235, 185, 198, 0.8);
+      box-shadow: 0 20px 44px -14px rgba(158, 71, 88, 0.2), inset 0 1px 0 rgba(255,255,255,0.95);
+    }
+  </style>
+</head>
+<body class="pb-28 selection:bg-rose-200 selection:text-rose-900">
+
+  <!-- 背景飄落星光與愛心畫布 -->
+  <canvas id="romantic-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- 12·26 一週年全螢幕煙花畫布 -->
+  <canvas id="fireworks-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+  <!-- 四位數密碼鎖畫面 (若已設定密碼則顯示) -->
+  <div id="passcode-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-gradient-to-br from-[#FFF5F7] via-[#FDE8EE] to-[#EFE8F8] px-6">
+    <div class="glass-card rounded-3xl p-8 w-full max-w-sm text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-tr from-rose-400 to-pink-300 flex items-center justify-center text-white shadow-lg">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <h2 class="font-serif text-2xl font-bold text-[#7A3544] mb-1">我們的小宇宙</h2>
+      <p class="text-xs text-rose-700/70 mb-6">請輸入屬於你和我的 4 位數秘密密碼</p>
+      <div class="flex justify-center gap-3 mb-6" id="passcode-dots">
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400 transition-all"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400 transition-all"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400 transition-all"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-rose-400 transition-all"></span>
+      </div>
+      <div class="grid grid-cols-3 gap-3 max-w-[240px] mx-auto">
+        <button onclick="enterDigit('1')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">1</button>
+        <button onclick="enterDigit('2')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">2</button>
+        <button onclick="enterDigit('3')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">3</button>
+        <button onclick="enterDigit('4')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">4</button>
+        <button onclick="enterDigit('5')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">5</button>
+        <button onclick="enterDigit('6')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">6</button>
+        <button onclick="enterDigit('7')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">7</button>
+        <button onclick="enterDigit('8')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">8</button>
+        <button onclick="enterDigit('9')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">9</button>
+        <button onclick="clearDigits()" class="h-12 rounded-2xl bg-rose-50/80 text-xs font-medium text-rose-600 active:scale-95 transition">清除</button>
+        <button onclick="enterDigit('0')" class="h-12 rounded-2xl bg-white/80 hover:bg-rose-100 font-serif text-lg font-semibold text-rose-900 shadow-sm active:scale-95 transition">0</button>
+        <button onclick="backspaceDigit()" class="h-12 rounded-2xl bg-rose-50/80 flex items-center justify-center text-rose-600 active:scale-95 transition"><i data-lucide="delete" class="w-4 h-4"></i></button>
+      </div>
+      <p id="passcode-error" class="text-xs text-rose-600 mt-4 h-4"></p>
+    </div>
+  </div>
+
+  <!-- 頂部導覽、抱抱按鈕與雲端狀態列 -->
+  <header class="relative z-10 max-w-lg mx-auto px-4 pt-5 pb-2 flex items-center justify-between gap-2">
+    <div id="sync-badge" class="glass-pill px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-medium text-rose-800 shadow-sm">
+      <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span id="sync-text">私密本機模式</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- 頂部「抱抱我」情緒療癒快捷鍵 -->
+      <button onclick="triggerHugComfort()" class="glass-pill px-3 py-1.5 rounded-full flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-50/90 hover:bg-rose-100 transition shadow-sm active:scale-95">
+        <span>🫂</span>
+        <span>抱抱我</span>
+      </button>
+
+      <!-- 設定按鈕 -->
+      <button onclick="openSettingsModal()" class="glass-pill px-3 py-1.5 rounded-full flex items-center gap-1 text-xs font-medium text-rose-900 hover:bg-white transition shadow-sm active:scale-95">
+        <i data-lucide="settings" class="w-3.5 h-3.5 text-rose-500"></i>
+        <span>雲端與設定</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main class="relative z-10 max-w-lg mx-auto px-4 space-y-5">
+
+    <!-- 情侶甜蜜紀念日 ＋ 12·26 一週年倒數雙計時卡片 -->
+    <section class="anniv-hero-card rounded-3xl p-5 sm:p-6 text-center relative overflow-hidden">
+      <div class="absolute -top-12 -right-12 w-40 h-40 bg-rose-200/45 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-purple-200/45 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-rose-100/95 via-amber-50/95 to-purple-100/95 border border-rose-200/70 text-[11px] font-bold text-[#8A3B4B] mb-2 shadow-2xs">
+        <span>✨</span>
+        <span>12·26 一週年紀念珍藏版</span>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 mb-1.5">
+        <span id="display-her-name" onclick="openSettingsModal()" title="點擊可修改暱稱" class="cursor-pointer font-serif text-2xl sm:text-[26px] font-bold gold-shimmer-text hover:opacity-80 transition">大口妹</span>
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-rose-100 to-pink-200 text-rose-500 animate-heartbeat shadow-2xs border border-white">
+          <i data-lucide="heart" class="w-4 h-4 fill-rose-500"></i>
+        </span>
+        <span id="display-him-name" onclick="openSettingsModal()" title="點擊可修改暱稱" class="cursor-pointer font-serif text-2xl sm:text-[26px] font-bold gold-shimmer-text hover:opacity-80 transition">大口仔</span>
+      </div>
+      <p class="text-[10px] text-rose-700/55 mb-1">（點擊名字或右上角「雲端與設定」隨時修改暱稱）</p>
+
+      <p class="text-xs text-rose-800/65 mb-4">
+        從 <span id="display-start-date" class="font-medium text-rose-700">2025-12-26</span> 開始，一起走過的每一刻
+      </p>
+
+      <!-- 即時跳動相愛計時器 -->
+      <div class="grid grid-cols-4 gap-2 sm:gap-3">
+        <div class="bg-white/80 rounded-2xl py-2.5 px-1 border border-rose-100/80 shadow-sm">
+          <div id="timer-days" class="font-serif text-2xl sm:text-3xl font-bold text-[#9E4758]">0</div>
+          <div class="text-[11px] text-rose-700/70 mt-0.5">日 Days</div>
+        </div>
+        <div class="bg-white/80 rounded-2xl py-2.5 px-1 border border-rose-100/80 shadow-sm">
+          <div id="timer-hours" class="font-serif text-2xl sm:text-3xl font-bold text-[#9E4758]">00</div>
+          <div class="text-[11px] text-rose-700/70 mt-0.5">小時 Hrs</div>
+        </div>
+        <div class="bg-white/80 rounded-2xl py-2.5 px-1 border border-rose-100/80 shadow-sm">
+          <div id="timer-minutes" class="font-serif text-2xl sm:text-3xl font-bold text-[#9E4758]">00</div>
+          <div class="text-[11px] text-rose-700/70 mt-0.5">分鐘 Mins</div>
+        </div>
+        <div class="bg-white/80 rounded-2xl py-2.5 px-1 border border-rose-100/80 shadow-sm">
+          <div id="timer-seconds" class="font-serif text-2xl sm:text-3xl font-bold text-rose-500">00</div>
+          <div class="text-[11px] text-rose-700/70 mt-0.5">秒 Secs</div>
+        </div>
+      </div>
+
+      <!-- 12·26 一週年倒數橫幅與煙花慶祝按鈕 -->
+      <div class="mt-4 pt-3.5 border-t border-rose-200/60 flex items-center justify-between gap-2 bg-gradient-to-r from-rose-50/85 via-amber-50/75 to-purple-50/85 rounded-2xl px-3.5 py-2.5">
+        <div class="text-left min-w-0">
+          <p class="text-[11px] font-bold text-[#8A3B4B] flex items-center gap-1">
+            <span>🎆</span>
+            <span id="anniv-countdown-title">距離 12·26 一週年紀念日</span>
+          </p>
+          <p id="anniv-countdown-text" class="font-serif text-xs font-semibold text-rose-700 mt-0.5">
+            計算中...
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openYearReviewModal()" class="px-2.5 py-1.5 rounded-xl bg-white/90 border border-rose-200 text-[11px] font-semibold text-rose-800 hover:bg-rose-50 active:scale-95 transition">
+            年度回顧
+          </button>
+          <button onclick="launchAnniversaryFireworks()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#D46A7E] to-[#A64457] text-white text-[11px] font-semibold shadow-sm active:scale-95 transition">
+            施放煙花 🎆
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 1：💌 情書首頁 ==================== -->
+    <div id="tab-letter" class="tab-pane active space-y-5">
+
+      <!-- 🎵 專屬黑膠多曲循環音樂盒 -->
+      <div class="glass-card rounded-3xl p-4 border border-rose-200/85 bg-gradient-to-r from-white/95 via-[#FFF6F8]/95 to-[#F8F3FC]/95 space-y-3">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="vinyl-disc" class="w-11 h-11 rounded-full bg-gradient-to-tr from-[#3B232B] via-[#6E3B49] to-[#2A181E] flex items-center justify-center text-rose-200 shadow-md shrink-0 border-2 border-rose-200/80 animate-vinyl vinyl-paused">
+              <div class="w-3.5 h-3.5 rounded-full bg-rose-100 border border-rose-400"></div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="track-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold shrink-0">1 / 7</span>
+                <p id="current-song-title" class="font-serif text-xs sm:text-sm font-bold text-[#7A3544] truncate">如願</p>
+              </div>
+              <p id="current-song-artist" class="text-[11px] text-rose-700/75 truncate mt-0.5">王菲（深情版） · 全部循環中</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="prevSong()" title="上一首" class="w-8 h-8 rounded-full bg-white border border-rose-200 text-rose-700 flex items-center justify-center hover:bg-rose-50 active:scale-90 transition">
+              <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="togglePlayPause()" id="play-pause-btn" title="播放 / 暫停" class="w-9 h-9 rounded-full bg-gradient-to-r from-[#D46A7E] to-[#A64457] text-white flex items-center justify-center shadow-sm active:scale-90 transition">
+              <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+            </button>
+            <button onclick="nextSong()" title="下一首" class="w-8 h-8 rounded-full bg-white border border-rose-200 text-rose-700 flex items-center justify-center hover:bg-rose-50 active:scale-90 transition">
+              <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="togglePlaylistDrawer()" title="展開歌單" class="w-8 h-8 rounded-full bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center hover:bg-rose-100 active:scale-90 transition">
+              <i data-lucide="list-music" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-[10px] text-rose-700/75">
+          <span id="audio-cur-time" class="w-8 text-right font-mono">0:00</span>
+          <input type="range" id="audio-seek-bar" min="0" max="100" value="0" oninput="seekAudio(this.value)" class="flex-1 h-1.5 bg-rose-200/80 rounded-lg appearance-none cursor-pointer accent-rose-500" />
+          <span id="audio-dur-time" class="w-8 font-mono">0:00</span>
+        </div>
+
+        <div id="playlist-drawer" class="hidden pt-2 border-t border-rose-200/60 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-rose-900">🎶 專屬紀念歌單（播完自動下一首循環）</span>
+            <label class="text-[10px] px-2.5 py-1 rounded-full bg-rose-500 text-white font-medium cursor-pointer hover:bg-rose-600 transition flex items-center gap-1 shrink-0">
+              <i data-lucide="folder-plus" class="w-3 h-3"></i>
+              <span>本地多選載入</span>
+              <input type="file" accept="audio/*" multiple class="hidden" onchange="handleMultiLocalAudioSelect(event)" />
+            </label>
+          </div>
+          <div id="playlist-items" class="max-h-48 overflow-y-auto space-y-1 pr-1"></div>
+        </div>
+
+        <audio id="native-mp3-player" preload="metadata"></audio>
+      </div>
+
+      <!-- 🚦 情緒陪伴狀態燈 -->
+      <div class="glass-card rounded-3xl p-4 border border-purple-200/75 bg-white/85 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-[#6A356E]">
+            <span>🚦</span>
+            <span>此刻狀態燈 · 讓對方知道你現在怎麼樣</span>
+          </div>
+          <span class="text-[10px] text-purple-700/70">點擊切換狀態</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2" id="status-lamp-container"></div>
+      </div>
+
+      <!-- 🎞️ 電影感合照自動輪播相框 -->
+      <div id="hero-slideshow-card" class="glass-card rounded-3xl p-3.5 border border-rose-200/80 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-xs font-bold text-[#7A3544] flex items-center gap-1.5">
+            <span>🎞️</span>
+            <span>我們的甜蜜回憶放映機</span>
+          </span>
+          <button onclick="switchTab('album')" class="text-[11px] text-rose-600 hover:underline font-medium">
+            管理相簿 →
+          </button>
+        </div>
+        <div id="slideshow-stage" class="relative w-full h-52 sm:h-60 rounded-2xl overflow-hidden bg-gradient-to-br from-rose-100/80 via-amber-50/80 to-purple-100/80 flex items-center justify-center"></div>
+      </div>
+
+      <!-- 📌 悄悄話便利貼 -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 border border-amber-200/75 bg-gradient-to-br from-white/90 to-[#FFF9EB]/90 relative">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+            <span>📌</span>
+            <span>給彼此的悄悄話便利貼</span>
+          </div>
+          <button onclick="openStickyModal()" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-100/90 text-amber-900 hover:bg-amber-200/80 transition font-medium">
+            寫一張便條
+          </button>
+        </div>
+        <p id="sticky-note-text" class="font-handwriting text-base text-[#5C4438] leading-relaxed">
+          「無論今日過成點，記得我一直都喺度，返到屋企同我講聲。」
+        </p>
+        <div class="mt-2 flex items-center justify-between text-[11px] text-amber-800/65">
+          <span id="sticky-note-author">—— 來自：大口妹</span>
+          <span id="sticky-note-date">2026-12-13</span>
+        </div>
+      </div>
+
+      <!-- 🎫 秘密情話刮刮樂卡片 -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 border border-rose-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-[#7A3544]">
+            <span>🎫</span>
+            <span>專屬秘密情話刮刮樂</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="nextScratchCard()" class="text-[11px] px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 hover:bg-rose-200 transition font-medium">
+              換一張刮
+            </button>
+            <button onclick="openScratchModal()" class="text-[11px] px-2.5 py-1 rounded-full bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 transition font-medium">
+              + 自訂情話
+            </button>
+          </div>
+        </div>
+        <div class="relative w-full h-24 rounded-2xl overflow-hidden bg-gradient-to-r from-[#FFF5F7] via-[#FFFDF9] to-[#F6EFFB] border border-rose-200 flex items-center justify-center px-5 text-center select-none">
+          <p id="scratch-secret-text" class="font-serif text-sm font-bold text-[#8A3B4B] leading-relaxed">
+            「其實每次見到你，我個心都仲係會好似第一日咁甜 ♥」
+          </p>
+          <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full cursor-pointer touch-none"></canvas>
+        </div>
+        <p class="text-[10px] text-center text-rose-700/65">用手指在上方銀色塗層輕輕來回刮開，看看隱藏給你的小情話 ✨</p>
+      </div>
+
+      <!-- 💌 互動式火漆印情書信封 -->
+      <div id="envelope-container" class="envelope-wrapper" onclick="toggleEnvelope()">
+        <div class="envelope-box glass-card rounded-3xl overflow-hidden border border-rose-200/80">
+          <div class="relative bg-gradient-to-r from-[#F9DDE2] via-[#F6CFD7] to-[#EFE0F4] px-6 pt-6 pb-7 text-center border-b border-rose-200/60">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-[11px] font-medium text-rose-700 mb-2">
+              <i data-lucide="sparkles" class="w-3 h-3 text-rose-500"></i>
+              <span>補寫給當時的你 · 點擊拆開信封</span>
+            </div>
+            <h2 class="font-serif text-xl font-bold text-[#7A3544]">那段低谷裡，沒來得及說出口的話</h2>
+            <p id="envelope-hint" class="text-xs text-rose-800/75 mt-1">輕觸火漆印章，展開我想補寫給你的心底話 💌</p>
+
+            <div class="wax-seal w-14 h-14 rounded-full bg-gradient-to-br from-[#B84A5E] to-[#872E3F] mx-auto mt-4 flex items-center justify-center text-rose-100 border-2 border-rose-300/50">
+              <i data-lucide="heart" class="w-6 h-6 fill-rose-200/90"></i>
+            </div>
+          </div>
+
+          <div id="letter-paper" class="letter-paper px-6 sm:px-8" onclick="event.stopPropagation()">
+            <div class="py-6">
+              <div class="flex items-center justify-between border-b border-rose-100 pb-3 mb-4">
+                <span class="font-handwriting text-lg text-rose-700">To: 最親愛的你</span>
+                <button onclick="openEditMainLetterModal()" class="text-xs px-3 py-1 rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center gap-1 transition">
+                  <i data-lucide="edit-3" class="w-3 h-3"></i>
+                  <span>編輯主情書與日期</span>
+                </button>
+              </div>
+
+              <div id="main-letter-content" class="lined-paper font-serif text-[15px] text-[#4E383E] whitespace-pre-line"></div>
+
+              <div class="mt-6 pt-3 flex items-center justify-between text-xs text-rose-700/75">
+                <button onclick="toggleEnvelope()" class="underline hover:text-rose-900">收起信封</button>
+                <span id="main-letter-sign" class="font-handwriting text-base text-rose-800">2026年7月 · 補寫給當時的你 ♥</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✍️ 心聲日記時間線 (支援編輯與刪除) -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-lg font-bold text-[#7A3544]">心聲日記時間線</h3>
+            <p class="text-xs text-rose-800/65">可自由選擇過去或今日的日期補寫心底話</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-rose-900 mb-1">留言身份</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="author-btn-her" onclick="selectAuthor('her')" class="py-2 px-2 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 text-xs font-semibold transition flex items-center justify-center gap-1">
+                <span>🎀</span> <span id="write-her-label">大口妹</span>
+              </button>
+              <button type="button" id="author-btn-him" onclick="selectAuthor('him')" class="py-2 px-2 rounded-xl border border-rose-200 bg-white/70 text-rose-700 text-xs font-medium transition flex items-center justify-center gap-1">
+                <span>🧸</span> <span id="write-him-label">大口仔</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-rose-900 mb-1">選擇日期（可選以前日子）</label>
+            <input type="date" id="note-date-input" class="w-full rounded-xl bg-white/95 border border-rose-200 px-3 py-2 text-xs text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-400" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5" id="mood-tags">
+          <button type="button" onclick="selectMood('補寫當時心聲 💌')" class="mood-chip active px-3 py-1.5 rounded-full text-xs bg-rose-500 text-white shadow-sm transition">補寫當時心聲 💌</button>
+          <button type="button" onclick="selectMood('好掛住你 💭')" class="mood-chip px-3 py-1.5 rounded-full text-xs bg-white/85 text-rose-800 border border-rose-200 transition">好掛住你 💭</button>
+          <button type="button" onclick="selectMood('多謝陪我走過 ✨')" class="mood-chip px-3 py-1.5 rounded-full text-xs bg-white/85 text-rose-800 border border-rose-200 transition">多謝陪我走過 ✨</button>
+          <button type="button" onclick="selectMood('今日生活日常 ☕')" class="mood-chip px-3 py-1.5 rounded-full text-xs bg-white/85 text-rose-800 border border-rose-200 transition">今日生活日常 ☕</button>
+        </div>
+
+        <textarea id="note-input" rows="3" placeholder="寫低嗰陣時想同佢講嘅說話，或者今日一齊做過嘅小事..." class="w-full rounded-2xl bg-white/90 border border-rose-200 p-3.5 text-sm text-rose-950 placeholder-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-400 transition"></textarea>
+
+        <button onclick="submitNewNote()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#D46A7E] to-[#A64457] text-white font-medium text-sm shadow-md shadow-rose-300/40 hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>保存這篇心聲</span>
+        </button>
+
+        <div id="notes-list" class="space-y-3 pt-2"></div>
+      </div>
+
+    </div>
+
+    <!-- ==================== 分頁 2：📸 甜蜜相簿 ==================== -->
+    <div id="tab-album" class="tab-pane space-y-5">
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-lg font-bold text-[#7A3544]">拍立得私密雲端相簿</h3>
+            <p class="text-xs text-rose-800/70 mt-0.5">相片直接由手機加密壓縮上傳至你們專屬雲端</p>
+          </div>
+          <button onclick="openPhotoUploadModal()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#D46A7E] to-[#B85266] text-white text-xs font-medium shadow-md shadow-rose-300/50 hover:opacity-95 active:scale-95 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>手機揀相上傳</span>
+          </button>
+        </div>
+        <div class="bg-rose-50/70 border border-rose-100 rounded-2xl px-3.5 py-2.5 text-[11px] text-rose-800/80 flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-rose-500 shrink-0"></i>
+          <span>隱私保障：所有相片只會儲存在你們專屬的 Firebase 雲端或本機瀏覽器。</span>
+        </div>
+      </div>
+
+      <div id="photo-grid" class="grid grid-cols-2 gap-4 pt-1"></div>
+    </div>
+
+    <!-- ==================== 分頁 3：🌤️ 心情日常與星星罐 ==================== -->
+    <div id="tab-daily" class="tab-pane space-y-5">
+
+      <!-- 📖 睡前共讀每日一問 -->
+      <div class="glass-card rounded-3xl p-5 space-y-3 border border-indigo-200/80 bg-gradient-to-br from-white/95 to-[#F3EFFB]/90">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#5A3670] flex items-center gap-1.5">
+              <span>📖</span>
+              <span>睡前共讀 · 每日一問</span>
+            </h3>
+            <p class="text-[11px] text-purple-900/65">每天一題走進彼此內心深處，寫下屬於你們的答案</p>
+          </div>
+          <button onclick="nextDailyQuestion()" class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-medium hover:bg-purple-200 transition">
+            換一題 🎲
+          </button>
+        </div>
+
+        <div class="bg-white/90 rounded-2xl p-3.5 border border-purple-100">
+          <p id="daily-q-text" class="font-serif text-sm font-bold text-[#6A356E] leading-relaxed">
+            Q：過去這一年裡，哪一個瞬間讓你覺得「有你在身邊真好」？
+          </p>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="daily-q-answer-input" placeholder="寫下你的回答，同步給對方看..." class="flex-1 rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400" />
+          <button onclick="saveDailyQuestionAnswer()" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-medium shrink-0 active:scale-95 transition">
+            回答
+          </button>
+        </div>
+
+        <div id="daily-q-answers-list" class="space-y-1.5 pt-1"></div>
+      </div>
+
+      <!-- 🌸 今日三個小讚美 -->
+      <div class="glass-card rounded-3xl p-5 space-y-3 border border-rose-200/80">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#7A3544] flex items-center gap-1.5">
+              <span>🌸</span>
+              <span>今日三個小讚美 · 肯定自己與彼此</span>
+            </h3>
+            <p class="text-[11px] text-rose-800/65">再微小的進步都值得被看見，每天讚美自己或對方一件事</p>
+          </div>
+          <button onclick="openPraiseModal()" class="px-3 py-1.5 rounded-full bg-rose-500 text-white text-xs font-medium shadow-sm active:scale-95 transition">
+            + 寫小讚美
+          </button>
+        </div>
+
+        <div id="praise-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 🌤️ 今日心情天氣打卡 -->
+      <div class="glass-card rounded-3xl p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#7A3544] flex items-center gap-1.5">
+              <span>🌤️</span>
+              <span>心情天氣與每日小確幸</span>
+            </h3>
+            <p class="text-[11px] text-rose-800/65">記低每一日嘅心情變化，睇見自己慢慢行向陽光</p>
+          </div>
+          <button onclick="openMoodModal()" class="px-3 py-1.5 rounded-full bg-rose-500 text-white text-xs font-medium shadow-sm active:scale-95 transition">
+            + 記錄心情
+          </button>
+        </div>
+
+        <div id="mood-list" class="space-y-2"></div>
+      </div>
+
+      <!-- ✨ 勇氣與感謝星星罐 -->
+      <div class="glass-card rounded-3xl p-5 space-y-3.5 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#7A3544] flex items-center gap-1.5">
+              <span>✨</span>
+              <span>我們的勇氣與感謝星星罐</span>
+            </h3>
+            <p class="text-[11px] text-rose-800/65">已收集 <strong id="star-count" class="text-rose-600">0</strong> 顆發光星星，低潮時提醒我們有多勇敢</p>
+          </div>
+          <button onclick="openStarModal()" class="px-3 py-1.5 rounded-full bg-purple-500 text-white text-xs font-medium shadow-sm active:scale-95 transition">
+            + 存入星星
+          </button>
+        </div>
+
+        <div class="relative mx-auto w-44 h-36 rounded-b-3xl rounded-t-xl border-2 border-purple-200/80 bg-gradient-to-b from-purple-950/85 via-[#3B264D]/90 to-[#261836]/95 shadow-inner flex flex-wrap items-end justify-center gap-2 p-3 overflow-hidden" id="visual-star-jar">
+          <div class="absolute top-0 inset-x-6 h-2 bg-amber-200/80 rounded-b"></div>
+        </div>
+
+        <div id="star-jar-list" class="grid grid-cols-1 gap-2"></div>
+      </div>
+
+    </div>
+
+    <!-- ==================== 分頁 4：🕰️ 時光與願望 ==================== -->
+    <div id="tab-timeline" class="tab-pane space-y-5">
+
+      <!-- 🎟️ 12·26 一週年寵愛兌換券 (支援點擊兌換、編輯與刪除) -->
+      <div class="glass-card rounded-3xl p-5 space-y-3.5 border border-rose-200/80">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#7A3544] flex items-center gap-1.5">
+              <span>🎟️</span>
+              <span>12·26 一週年專屬寵愛兌換券</span>
+            </h3>
+            <p class="text-[11px] text-rose-800/65">點擊票券蓋章使用，也可隨時編輯或刪除票券</p>
+          </div>
+          <button onclick="openCouponModal()" class="px-3 py-1.5 rounded-full bg-rose-500 text-white text-xs font-medium shadow-sm active:scale-95 transition">
+            + 新增券
+          </button>
+        </div>
+
+        <div id="coupon-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- 📍 專屬拍拖足跡地圖牆 -->
+      <div class="glass-card rounded-3xl p-5 space-y-3.5 border border-emerald-200/80">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#2F5D50] flex items-center gap-1.5">
+              <span>📍</span>
+              <span>我們的專屬拍拖足跡牆</span>
+            </h3>
+            <p class="text-[11px] text-emerald-900/65">記低每一個一起去過、散過步、食過飯的地方</p>
+          </div>
+          <button onclick="openPlaceModal()" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-medium shadow-sm active:scale-95 transition">
+            + 打卡地點
+          </button>
+        </div>
+
+        <div id="place-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- 🧩 我們之間的小默契問答 -->
+      <div class="glass-card rounded-3xl p-5 space-y-3.5 border border-amber-200/80">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#7A3544] flex items-center gap-1.5">
+              <span>🧩</span>
+              <span>我們之間的小默契問答</span>
+            </h3>
+            <p class="text-[11px] text-rose-800/65">考考對方記不記得我們的小細節，點擊揭曉答案</p>
+          </div>
+          <button onclick="openQuizModal()" class="px-3 py-1.5 rounded-full bg-amber-500 text-white text-xs font-medium shadow-sm active:scale-95 transition">
+            + 出題考你
+          </button>
+        </div>
+
+        <div id="quiz-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 🌈 一起完成的小願望清單 -->
+      <div class="glass-card rounded-3xl p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#7A3544] flex items-center gap-1.5">
+              <span>🌈</span>
+              <span>一起完成的小願望清單</span>
+            </h3>
+            <p class="text-[11px] text-rose-800/65">把想做的事一件件打勾，一起走向更好的日子</p>
+          </div>
+          <button onclick="openWishModal()" class="px-3 py-1.5 rounded-full bg-rose-500 text-white text-xs font-medium shadow-sm active:scale-95 transition">
+            + 新增願望
+          </button>
+        </div>
+
+        <div id="wish-list" class="space-y-2"></div>
+      </div>
+
+      <!-- ⏳ 時光膠囊 / 未來信箱 -->
+      <div class="glass-card rounded-3xl p-5 space-y-3.5 border border-purple-200/80">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#6A356E] flex items-center gap-1.5">
+              <span>⏳</span>
+              <span>時光膠囊 · 給未來的信</span>
+            </h3>
+            <p class="text-[11px] text-purple-900/65">設定解鎖日期，把期待與承諾封存給未來的我們</p>
+          </div>
+          <button onclick="openCapsuleModal()" class="px-3 py-1.5 rounded-full bg-purple-600 text-white text-xs font-medium shadow-sm active:scale-95 transition">
+            + 封存新信
+          </button>
+        </div>
+
+        <div id="capsule-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 🕰️ 我們的大事記時間軸 -->
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-base font-bold text-[#7A3544] flex items-center gap-1.5">
+              <span>🕰️</span>
+              <span>我們的大事記時間軸</span>
+            </h3>
+            <p class="text-[11px] text-rose-800/65">從低谷到重逢，每一步都值得被好好記住</p>
+          </div>
+          <button onclick="openMilestoneModal()" class="px-3 py-1.5 rounded-full bg-rose-500 text-white text-xs font-medium shadow-sm active:scale-95 transition">
+            + 補錄時刻
+          </button>
+        </div>
+
+        <div id="milestone-list" class="relative pl-5 border-l-2 border-rose-200 space-y-4 ml-2"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 底部懸浮玻璃導覽列 -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-lg glass-card rounded-full p-1.5 flex items-center justify-between shadow-xl border border-white/95">
+    <button onclick="switchTab('letter')" id="nav-letter" class="nav-btn flex-1 py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold bg-gradient-to-r from-[#D46A7E] to-[#B85266] text-white shadow-sm transition">
+      <i data-lucide="mail-heart" class="w-4 h-4"></i>
+      <span>情書首頁</span>
+    </button>
+    <button onclick="switchTab('album')" id="nav-album" class="nav-btn flex-1 py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-rose-800 hover:bg-rose-50/70 transition">
+      <i data-lucide="images" class="w-4 h-4"></i>
+      <span>甜蜜相簿</span>
+    </button>
+    <button onclick="switchTab('daily')" id="nav-daily" class="nav-btn flex-1 py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-rose-800 hover:bg-rose-50/70 transition">
+      <i data-lucide="sun" class="w-4 h-4"></i>
+      <span>心情日常</span>
+    </button>
+    <button onclick="switchTab('timeline')" id="nav-timeline" class="nav-btn flex-1 py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-rose-800 hover:bg-rose-50/70 transition">
+      <i data-lucide="sparkles" class="w-4 h-4"></i>
+      <span>時光與願望</span>
+    </button>
+  </nav>
+
+  <!-- ==================== 彈出視窗 Modals ==================== -->
+
+  <!-- 🎆 一週年年度回顧海報卡 Modal -->
+  <div id="year-review-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-rose-950/50 backdrop-blur-md px-5" onclick="closeModal('year-review-modal')">
+    <div class="glass-card bg-gradient-to-b from-[#FFFDF9] via-[#FFF4F6] to-[#F6EFFB] rounded-3xl p-6 w-full max-w-sm text-center space-y-4 border-2 border-rose-200 shadow-2xl relative" onclick="event.stopPropagation()">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">
+        <span>🥂</span>
+        <span>2025.12.26 — 2026.12.26</span>
+      </div>
+      <h3 class="font-serif text-2xl font-bold text-[#7A3544]">我們的一週年故事</h3>
+      <p class="text-xs text-rose-800/75 leading-relaxed">
+        走過風雨同低谷，依然緊握彼此的手。<br/>這一年裡，我們一起累積了這些珍貴印記：
+      </p>
+
+      <div class="grid grid-cols-2 gap-2.5 text-center pt-1">
+        <div class="bg-white/90 rounded-2xl p-3 border border-rose-100">
+          <div id="rev-days" class="font-serif text-2xl font-bold text-[#9E4758]">352</div>
+          <div class="text-[11px] text-rose-700/75">相愛走過天數</div>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-3 border border-rose-100">
+          <div id="rev-photos" class="font-serif text-2xl font-bold text-[#9E4758]">0</div>
+          <div class="text-[11px] text-rose-700/75">珍藏拍立得合照</div>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-3 border border-rose-100">
+          <div id="rev-notes" class="font-serif text-2xl font-bold text-[#9E4758]">0</div>
+          <div class="text-[11px] text-rose-700/75">寫下的深情心聲</div>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-3 border border-rose-100">
+          <div id="rev-stars" class="font-serif text-2xl font-bold text-purple-700">0</div>
+          <div class="text-[11px] text-purple-800/75">勇氣與感謝星星</div>
+        </div>
+      </div>
+
+      <p class="font-handwriting text-base text-rose-800 pt-1">
+        「一週年快樂，未來的每一年我們都要一起過 ♥」
+      </p>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('year-review-modal'); launchAnniversaryFireworks();" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-[#D46A7E] to-[#A64457] text-white text-xs font-semibold shadow-md">
+          施放一週年煙花 🎆
+        </button>
+        <button onclick="closeModal('year-review-modal')" class="px-4 py-2.5 rounded-2xl bg-white border border-rose-200 text-rose-800 text-xs font-medium">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🎟️ 新增／編輯寵愛兌換券 Modal -->
+  <div id="coupon-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="coupon-modal-heading" class="font-serif text-lg font-bold text-[#7A3544]">製作一張專屬寵愛兌換券</h3>
+        <button onclick="closeModal('coupon-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="coupon-edit-id" value="" />
+      <input type="text" id="coupon-title-input" placeholder="票券名稱（例如：深夜宵夜陪伴券 🍜）" class="w-full rounded-xl border border-rose-200 px-3 py-2.5 text-xs" />
+      <input type="text" id="coupon-desc-input" placeholder="使用說明（例如：憑券可隨時要求對方陪吃想吃的宵夜）" class="w-full rounded-xl border border-rose-200 px-3 py-2.5 text-xs" />
+      <button onclick="saveCouponForm()" class="w-full py-3 rounded-2xl bg-rose-500 text-white text-sm font-medium shadow-md">儲存兌換券 🎟️</button>
+    </div>
+  </div>
+
+  <!-- 🎫 新增秘密情話刮刮樂 Modal -->
+  <div id="scratch-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">新增隱藏秘密情話</h3>
+        <button onclick="closeModal('scratch-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <textarea id="scratch-new-input" rows="3" placeholder="寫一句想讓對方刮開才看見的驚喜甜言蜜語..." class="w-full rounded-2xl border border-rose-200 p-3 text-xs"></textarea>
+      <button onclick="saveNewScratchQuote()" class="w-full py-3 rounded-2xl bg-rose-500 text-white text-sm font-medium shadow-md">放入刮刮樂卡池 🎫</button>
+    </div>
+  </div>
+
+  <!-- 🌸 新增今日小讚美 Modal -->
+  <div id="praise-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">寫下一件今日小讚美</h3>
+        <button onclick="closeModal('praise-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="text" id="praise-target-input" placeholder="讚美對象（例如：我自己 / 大口仔）" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs" />
+      <textarea id="praise-text-input" rows="3" placeholder="例如：今日雖然好忙但都準時食飯，好叻！/ 多謝你今日專登抽時間陪我傾偈" class="w-full rounded-2xl border border-rose-200 p-3 text-xs"></textarea>
+      <button onclick="saveNewPraise()" class="w-full py-3 rounded-2xl bg-rose-500 text-white text-sm font-medium shadow-md">保存小讚美 🌸</button>
+    </div>
+  </div>
+
+  <!-- 📍 新增拍拖足跡打卡 Modal -->
+  <div id="place-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#2F5D50]">新增拍拖足跡地點</h3>
+        <button onclick="closeModal('place-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="text" id="place-name-input" placeholder="地點名稱（例如：維港海濱長廊 / 筲箕灣小店）" class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-xs" />
+      <input type="date" id="place-date-input" class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-xs" />
+      <input type="text" id="place-note-input" placeholder="嗰日一齊做咗咩？（例如：吹住海風散步傾心事）" class="w-full rounded-xl border border-emerald-200 px-3 py-2 text-xs" />
+      <button onclick="saveNewPlace()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-medium shadow-md">插上足跡旗幟 📍</button>
+    </div>
+  </div>
+
+  <!-- 🧩 新增默契問答 Modal -->
+  <div id="quiz-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">新增我們的小默契問答</h3>
+        <button onclick="closeModal('quiz-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="text" id="quiz-q-input" placeholder="問題（例如：我們在一起的第一天是哪一天？）" class="w-full rounded-xl border border-amber-200 px-3 py-2.5 text-xs" />
+      <input type="text" id="quiz-a-input" placeholder="標準答案與悄悄話（例如：2025年12月26日 ♥）" class="w-full rounded-xl border border-amber-200 px-3 py-2.5 text-xs" />
+      <button onclick="saveNewQuiz()" class="w-full py-3 rounded-2xl bg-amber-500 text-white text-sm font-medium shadow-md">加入問答卡 🧩</button>
+    </div>
+  </div>
+
+  <!-- 🫂 抱抱我 暖心安慰彈窗 -->
+  <div id="hug-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-rose-950/40 backdrop-blur-md px-5" onclick="closeModal('hug-modal')">
+    <div class="glass-card bg-white/95 rounded-3xl p-7 w-full max-w-sm text-center space-y-4 relative overflow-hidden" onclick="event.stopPropagation()">
+      <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-500 mx-auto flex items-center justify-center text-3xl animate-heartbeat shadow-inner">
+        🫂
+      </div>
+      <h3 class="font-serif text-xl font-bold text-[#7A3544]">給你一個大大的擁抱</h3>
+      <p id="hug-quote-text" class="font-serif text-[15px] text-[#4E383E] leading-relaxed bg-rose-50/70 p-4 rounded-2xl border border-rose-100">
+        「就算今日個天好灰、情緒突然跌落嚟都唔緊要，你已經好叻、好努力咁撐過咗最難嘅日子。深呼吸，我一直喺你身邊。」
+      </p>
+      <div class="flex gap-2 pt-1">
+        <button onclick="nextHugQuote()" class="flex-1 py-2.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-semibold hover:bg-rose-200 transition">
+          再抽一句安慰 💕
+        </button>
+        <button onclick="toggleAddHugBox()" class="px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-medium">
+          + 新增語錄
+        </button>
+      </div>
+      <div id="add-hug-box" class="hidden pt-2 space-y-2">
+        <input type="text" id="new-hug-input" placeholder="寫一句想安慰對方或自己的話..." class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs" />
+        <button onclick="saveNewHugQuote()" class="w-full py-2 rounded-xl bg-rose-500 text-white text-xs font-medium">存入安慰語錄庫</button>
+      </div>
+      <button onclick="closeModal('hug-modal')" class="text-xs text-neutral-400 underline pt-1 block mx-auto">我好啲喇，多謝抱抱</button>
+    </div>
+  </div>
+
+  <!-- 📌 編輯悄悄話便利貼 Modal -->
+  <div id="sticky-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">更新悄悄話便利貼</h3>
+        <button onclick="closeModal('sticky-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <textarea id="sticky-input" rows="3" placeholder="留一句簡短的早安、晚安或掛念..." class="w-full rounded-2xl border border-amber-200 bg-amber-50/40 p-3 text-sm"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="text" id="sticky-author-input" placeholder="署名（例如：大口妹）" class="rounded-xl border border-rose-200 px-3 py-2 text-xs" />
+        <input type="date" id="sticky-date-input" class="rounded-xl border border-rose-200 px-3 py-2 text-xs" />
+      </div>
+      <button onclick="saveStickyNote()" class="w-full py-3 rounded-2xl bg-amber-500 text-white text-sm font-medium shadow-md">貼上便利貼</button>
+    </div>
+  </div>
+
+  <!-- 🌤️ 記錄心情天氣 Modal -->
+  <div id="mood-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">記錄今日／往日心情天氣</h3>
+        <button onclick="closeModal('mood-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-rose-900 mb-1">選擇日期（可選過去日子）</label>
+        <input type="date" id="mood-date-input" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-rose-900 mb-1.5">心情天氣</label>
+        <div class="grid grid-cols-4 gap-2 text-center" id="weather-picker">
+          <button type="button" onclick="selectWeather('☀️ 晴朗')" class="weather-opt py-2 rounded-xl border-2 border-rose-400 bg-rose-50 text-xs font-medium">☀️ 晴朗</button>
+          <button type="button" onclick="selectWeather('🌤️ 變好中')" class="weather-opt py-2 rounded-xl border border-rose-200 text-xs">🌤️ 變好中</button>
+          <button type="button" onclick="selectWeather('🌧️ 低落')" class="weather-opt py-2 rounded-xl border border-rose-200 text-xs">🌧️ 低落</button>
+          <button type="button" onclick="selectWeather('🫂 想抱抱')" class="weather-opt py-2 rounded-xl border border-rose-200 text-xs">🫂 想抱抱</button>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-rose-900 mb-1">一句話日常</label>
+        <input type="text" id="mood-note-input" placeholder="例如：今日一齊食咗餐好味嘅晚飯" class="w-full rounded-xl border border-rose-200 px-3 py-2.5 text-xs" />
+      </div>
+      <button onclick="saveMoodEntry()" class="w-full py-3 rounded-2xl bg-rose-500 text-white text-sm font-medium shadow-md">保存心情天氣</button>
+    </div>
+  </div>
+
+  <!-- ✨ 存入勇氣星星 Modal -->
+  <div id="star-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">存入一顆勇氣與感謝星星</h3>
+        <button onclick="closeModal('star-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="date" id="star-date-input" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-xs" />
+      <textarea id="star-text-input" rows="3" placeholder="寫低一件令你覺得窩心、感謝佢、或者覺得自己好勇敢嘅小事..." class="w-full rounded-2xl border border-purple-200 p-3 text-xs"></textarea>
+      <button onclick="saveStarEntry()" class="w-full py-3 rounded-2xl bg-purple-600 text-white text-sm font-medium shadow-md">放入星星罐 ✨</button>
+    </div>
+  </div>
+
+  <!-- 🕰️ 新增大事記 Modal -->
+  <div id="milestone-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">新增／補錄重要時刻</h3>
+        <button onclick="closeModal('milestone-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-rose-900 mb-1">事件日期</label>
+        <input type="date" id="ms-date-input" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-rose-900 mb-1">標題</label>
+        <input type="text" id="ms-title-input" placeholder="例如：重新見面、一齊出發的日子" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-rose-900 mb-1">詳細紀錄</label>
+        <textarea id="ms-desc-input" rows="3" placeholder="記低嗰日嘅感受同故事..." class="w-full rounded-xl border border-rose-200 p-3 text-xs"></textarea>
+      </div>
+      <button onclick="saveMilestone()" class="w-full py-3 rounded-2xl bg-rose-500 text-white text-sm font-medium shadow-md">加入時間軸</button>
+    </div>
+  </div>
+
+  <!-- ⏳ 新增時光膠囊 Modal -->
+  <div id="capsule-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#6A356E]">封存未來時光膠囊</h3>
+        <button onclick="closeModal('capsule-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-purple-900 mb-1">膠囊標題</label>
+        <input type="text" id="cap-title-input" placeholder="例如：給半年後的我們" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-purple-900 mb-1">設定解鎖日期（到這天才能打開）</label>
+        <input type="date" id="cap-unlock-input" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-purple-900 mb-1">給未來的信件內容</label>
+        <textarea id="cap-content-input" rows="4" placeholder="寫下對未來你哋嘅期許同祝福..." class="w-full rounded-xl border border-purple-200 p-3 text-xs"></textarea>
+      </div>
+      <button onclick="saveCapsule()" class="w-full py-3 rounded-2xl bg-purple-600 text-white text-sm font-medium shadow-md">封存這封信 ⏳</button>
+    </div>
+  </div>
+
+  <!-- 🌈 新增小願望 Modal -->
+  <div id="wish-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">新增一起完成的小願望</h3>
+        <button onclick="closeModal('wish-modal')" class="p-1 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="text" id="wish-title-input" placeholder="例如：一齊去海邊吹風看日落、考到車牌載你兜風" class="w-full rounded-xl border border-rose-200 px-3 py-2.5 text-xs" />
+      <input type="date" id="wish-date-input" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs" />
+      <button onclick="saveWish()" class="w-full py-3 rounded-2xl bg-rose-500 text-white text-sm font-medium shadow-md">加入願望清單</button>
+    </div>
+  </div>
+
+  <!-- 📸 手機直接上傳拍立得相片 Modal -->
+  <div id="upload-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">從手機相簿上傳拍立得回憶</h3>
+        <button onclick="closeModal('upload-modal')" class="p-1.5 rounded-full hover:bg-rose-100 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <label class="block cursor-pointer">
+        <div id="upload-preview-box" class="border-2 border-dashed border-rose-300 rounded-2xl p-6 text-center bg-rose-50/40 hover:bg-rose-50 transition">
+          <i data-lucide="image-plus" class="w-8 h-8 text-rose-400 mx-auto mb-2"></i>
+          <p class="text-xs font-medium text-rose-800">點擊直接開啟手機相簿揀相（支援多張）</p>
+          <p class="text-[11px] text-rose-500 mt-1">自動本地壓縮後直接同步至你們的雲端</p>
+        </div>
+        <img id="upload-preview-img" class="hidden w-full h-52 object-cover rounded-2xl shadow-sm" alt="預覽相片" />
+        <input type="file" id="photo-file-input" accept="image/*" multiple class="hidden" onchange="handlePhotoSelect(event)" />
+      </label>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-rose-900 mb-1">拍攝日期（可選舊日子）</label>
+          <input type="date" id="photo-date-input" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs text-rose-950 bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-rose-900 mb-1">地點 / 標籤</label>
+          <input type="text" id="photo-location-input" placeholder="例如：維港散步 ✨" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs text-rose-950 bg-white" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-rose-900 mb-1">相片手寫短句</label>
+        <input type="text" id="photo-caption-input" placeholder="寫一句代表呢張相嘅心情..." class="w-full rounded-xl border border-rose-200 px-3 py-2.5 text-xs text-rose-950 bg-white" />
+      </div>
+
+      <button id="upload-submit-btn" onclick="uploadPhotos()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#D46A7E] to-[#A64457] text-white text-sm font-medium shadow-md active:scale-95 transition">
+        保存至我們的相簿
+      </button>
+    </div>
+  </div>
+
+  <!-- 🖼️ 相片大圖檢視 Lightbox Modal -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-black/80 backdrop-blur-md px-4" onclick="closeModal('lightbox-modal')">
+    <div class="bg-white p-3.5 pb-6 rounded-xl max-w-sm w-full shadow-2xl relative" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="回憶大圖" class="w-full max-h-[62vh] object-contain rounded bg-neutral-100" />
+      <div class="mt-3 px-1">
+        <div class="flex items-center justify-between text-xs text-rose-500 font-handwriting">
+          <span id="lightbox-date"></span>
+          <span id="lightbox-location"></span>
+        </div>
+        <p id="lightbox-caption" class="font-handwriting text-lg text-neutral-800 mt-1"></p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between">
+        <button onclick="deleteCurrentPhoto()" class="text-xs text-rose-500 hover:text-rose-700 flex items-center gap-1">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>刪除此相片</span>
+        </button>
+        <button onclick="closeModal('lightbox-modal')" class="px-4 py-1.5 rounded-full bg-neutral-900 text-white text-xs">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✍️ 修改置頂主情書 Modal -->
+  <div id="edit-letter-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544]">編輯專屬置頂情書</h3>
+        <button onclick="closeModal('edit-letter-modal')" class="p-1.5 rounded-full hover:bg-rose-100 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <textarea id="edit-letter-textarea" rows="8" class="w-full rounded-2xl border border-rose-200 p-3.5 font-serif text-sm text-rose-950 leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-400"></textarea>
+      <div>
+        <label class="block text-xs font-medium text-rose-900 mb-1">信末日期與署名（可自由打上當時的日子）</label>
+        <input type="text" id="edit-letter-sign-input" placeholder="例如：2026年7月 · 補寫給當時的你 ♥" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs text-rose-950" />
+      </div>
+      <div class="flex gap-2">
+        <button onclick="clearMainLetter()" type="button" class="px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium hover:bg-rose-100 transition">
+          清空刪除
+        </button>
+        <button onclick="saveMainLetter()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#D46A7E] to-[#A64457] text-white text-sm font-medium shadow-md">
+          儲存情書內容
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⚙️ 雲端設定與一鍵下載獨立 HTML Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4 overflow-y-auto py-8">
+    <div class="glass-card bg-white/95 rounded-3xl p-6 w-full max-w-md space-y-4 my-auto max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#7A3544] flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-rose-500"></i>
+          <span>雲端同步與個人化設定</span>
+        </h3>
+        <button onclick="closeModal('settings-modal')" class="p-1.5 rounded-full hover:bg-rose-100 text-rose-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- 情侶資料 -->
+      <div class="space-y-3 bg-rose-50/60 p-4 rounded-2xl border border-rose-100">
+        <p class="text-xs font-bold text-rose-900">💕 我們的專屬資料</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-rose-700 mb-1">你的暱稱</label>
+            <input type="text" id="set-her-name" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-rose-700 mb-1">男朋友暱稱</label>
+            <input type="text" id="set-him-name" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs bg-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-rose-700 mb-1">紀念日日期</label>
+            <input type="date" id="set-start-date" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-rose-700 mb-1">4位數密碼鎖 (選填)</label>
+            <input type="text" maxlength="4" pattern="[0-9]*" id="set-passcode" placeholder="留空不設密碼" class="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs bg-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Firebase 雲端資料庫接駁 -->
+      <div class="space-y-2 bg-purple-50/60 p-4 rounded-2xl border border-purple-100">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-purple-950">☁️ 接駁 Firebase 雲端資料庫</p>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">兩部手機即時同步</span>
+        </div>
+        <p class="text-[11px] text-neutral-600 leading-relaxed">
+          已預設連接你們的 Realtime Database，兩部手機開啟同一個網址即可即時同步狀態燈、相片、情書與兌換券：
+        </p>
+        <input type="text" id="set-firebase-input" placeholder="https://love-space-1226-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-purple-400" />
+      </div>
+
+      <!-- 7首專屬歌單說明與本機批次匯入 -->
+      <div class="space-y-2 bg-amber-50/60 p-4 rounded-2xl border border-amber-100">
+        <p class="text-xs font-bold text-amber-950">🎵 7 首專屬紀念歌單設定</p>
+        <p class="text-[11px] text-neutral-600 leading-relaxed">
+          網頁已內建《如願》《倔強》《烏梅子醬》《戒煙》《不將就》《我愛你》《烏蘭巴托的夜》7 首自動連播循環清單！放上 GitHub 同目錄（檔名 <code class="bg-white px-1 rounded text-rose-600">song1.mp3</code> ～ <code class="bg-white px-1 rounded text-rose-600">song7.mp3</code> 或原檔名）即可自動播放，亦可在下方一次過選擇本機多首 MP3 匯入：
+        </p>
+        <label class="w-full py-2 px-3 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer hover:bg-amber-50 transition">
+          <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+          <span>從手機／電腦一次過選擇多首 MP3 匯入</span>
+          <input type="file" accept="audio/*" multiple class="hidden" onchange="handleMultiLocalAudioSelect(event)" />
+        </label>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button onclick="saveSettings()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#D46A7E] to-[#A64457] text-white text-sm font-medium shadow-md active:scale-95 transition">
+          儲存設定並立即套用
+        </button>
+        <button onclick="downloadSelfHTML()" class="w-full py-2.5 rounded-2xl bg-white border border-rose-200 text-rose-800 text-xs font-medium hover:bg-rose-50 transition flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>下載完整 HTML 檔（改名 index.html 放 GitHub 即用）</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示氣泡 Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-[-10px]">
+    <div class="bg-[#5C2A35]/90 backdrop-blur-md text-white text-xs px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-300 fill-rose-300"></i>
+      <span id="toast-msg">已儲存</span>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 內置預設設定 (大口妹 ♥ 大口仔 · 12·26 一週年 + Firebase 同步)
+    // ==========================================
+    const EMBEDDED_CONFIG = {
+      herName: '大口妹',
+      himName: '大口仔',
+      startDate: '2025-12-26',
+      passcode: '',
+      firebaseUrl: 'https://love-space-1226-default-rtdb.asia-southeast1.firebasedatabase.app'
+    };
+
+    const DEFAULT_PLAYLIST = [
+      {
+        title: '如願',
+        artist: '王菲（深情女聲版）',
+        candidates: ['./song1.mp3', './Song1  如愿.mp3', './Song1 如愿.mp3', './ruyuan.mp3']
+      },
+      {
+        title: '倔強',
+        artist: '蘇晚星（女聲抒情版）',
+        candidates: ['./song2.mp3', './Song2 倔强 - 苏晚星.mp3', './Song2 倔强 - 苏晚星_2.mp3']
+      },
+      {
+        title: '烏梅子醬',
+        artist: '甜蜜情歌（男聲版）',
+        candidates: ['./song3.mp3', './Song 3 乌梅子酱.mp3', './Song 3 乌梅子酱_2.mp3']
+      },
+      {
+        title: '戒煙',
+        artist: '李榮浩（深情版）',
+        candidates: ['./song4.mp3', './Song4 戒烟.mp3', './Song4 戒烟_2.mp3']
+      },
+      {
+        title: '不將就',
+        artist: '李榮浩',
+        candidates: ['./song5.mp3', './Song5 不将就 - 李荣浩.mp3', './Song5 不将就 - 李荣浩_2.mp3']
+      },
+      {
+        title: '我愛你',
+        artist: '李榮浩',
+        candidates: ['./song6.mp3', './Song 6 李荣浩 - 我爱你.mp3', './Song 6 李荣浩 - 我爱你_2.mp3']
+      },
+      {
+        title: '烏蘭巴托的夜',
+        artist: '深情搖滾男聲版',
+        candidates: ['./song7.mp3', './Song7 乌兰巴托的夜.mp3', './Song7 乌兰巴托的夜_2.mp3']
+      }
+    ];
+
+    const DEFAULT_MAIN_LETTER = `嗰陣時你入咗去還押，我個世界好似突然靜曬落嚟。
+抑鬱、焦慮，再加上七月我哥喺仔仔生日嗰日意外離開咗，我真係好崩潰，甚至一度想將自己閂埋、唔想見任何人。嗰段人生低谷，我好多時都唔知點撐到聽日。
+
+嗰陣時我好想同你講：我好掛住你，亦好嬲、好無力，因為連搵個人挨住喊都好難。但我更加想同你講，就算我嗰陣時幾唔識表達、幾封閉自己，我心入面其實一直都好盼望你平安、好希望我哋捱過呢關之後，可以真正企穩、重新出發。
+
+轉眼間，呢個月 26 號就係我哋一齊滿一週年嘅日子。
+我唔求一步登天，只係想補返嗰陣時嚟唔及好好講出口嘅心聲，然後同你一齊，由今日開始，慢慢 update 我哋每一日嘅事——記低我哋嘅平淡、互相扶持、同埋一步步行返向光亮嘅日子。多謝你陪我走到一週年，以後嘅每一年，我哋都要一齊好好生活。`;
+
+    const DEFAULT_HUG_QUOTES = [
+      '「就算今日個天好灰、情緒突然跌落嚟都唔緊要，你已經好叻、好努力咁撐過咗最難嘅日子。深呼吸，我一直喺你身邊。」',
+      '「唔使逼自己即刻要好開心，允許自己偶爾軟弱、偶爾想喊，我會一直陪住你慢慢行返出嚟。」',
+      '「七月嗰場大雨已經過去咗，轉眼就到我哋 12·26 一週年，每行一步我哋都係走向光亮。」',
+      '「當你覺得好唞唔到氣嗰陣，睇下呢度，記住你唔係一個人，有人好珍惜你、好想同你一齊過好每一日。」'
+    ];
+
+    const DEFAULT_SCRATCH_QUOTES = [
+      '「其實每次見到你，我個心都仲係會好似第一日咁甜 ♥」',
+      '「就算全世界都好嘈，只要喺你身邊我就覺得好安心。」',
+      '「12·26 一週年快樂，多謝你冇放棄過我哋，以後繼續多多指教！」',
+      '「秘密告訴你：其實我每日都有偷偷掛住你好多好多次 💭」'
+    ];
+
+    const DEFAULT_DAILY_QUESTIONS = [
+      'Q：過去這一年裡，哪一個瞬間讓你覺得「有你在身邊真好」？',
+      'Q：如果現在可以立刻去一個地方散心，你最想和我一起去哪裡？',
+      'Q：最近有沒有哪一件小事讓你覺得有點累，想讓我抱抱你？',
+      'Q：我們相處至今，你最喜歡我身上的哪一個小習慣或小細節？',
+      'Q：踏入第二年，你最希望我們一起完成的一個小目標是什麼？'
+    ];
+
+    const DEFAULT_COUPONS = [
+      { id: 'cp-1', title: '無條件原諒一次券 🤍', desc: '無論發生咩小拗撬，出示此券即刻和好抱抱', used: false },
+      { id: 'cp-2', title: '深夜傾偈陪伴券 🌙', desc: '睡不著或心情低落時，隨時陪你傾到安心入睡', used: false },
+      { id: 'cp-3', title: '載你兜風食宵夜券 🚗', desc: '隨時指定想食嘅宵夜，專車接送陪你去食', used: false },
+      { id: 'cp-4', title: '無限次抱抱充電券 🫂', desc: '唔開心或者攰嗰陣，即時獲得一個大大的擁抱', used: false },
+      { id: 'cp-5', title: '一週年心願實現券 🥂', desc: '12·26 一週年專屬特權，由你決定去邊度慶祝', used: false },
+      { id: 'cp-6', title: '按摩放鬆半小時券 ✨', desc: '辛苦晒喇，幫你揼骨按摩好好放鬆一下', used: false }
+    ];
+
+    const DEFAULT_PLACES = [
+      { id: 'pl-1', name: '維港海邊散步 ✨', date: '2025-12-26', note: '吹住海風慢慢傾偈，記住最初心動嘅感覺' },
+      { id: 'pl-2', name: '深夜溫馨小食店 🍜', date: getTodayStr(), note: '兩個人簡簡單單食餐宵夜，平淡但好幸福' }
+    ];
+
+    const DEFAULT_PRAISES = [
+      { id: 'pr-1', date: getTodayStr(), target: '我自己', text: '今日好努力咁處理晒所有工作同生活瑣事，冇俾負面情緒打倒，好叻！' },
+      { id: 'pr-2', date: getTodayStr(), target: '大口仔', text: '多謝你願意耐心聽我講心事，一直喺我身邊陪住我。' }
+    ];
+
+    const DEFAULT_QUIZZES = [
+      { id: 'qz-1', question: '我們正式在一起的紀念日是哪一天？', answer: '2025 年 12 月 26 日，很快就是我們的一週年啦 ♥' },
+      { id: 'qz-2', question: '我們之間最想一起去實現的第一個小願望是什麼？', answer: '一起去海邊吹風看日落，過平淡又安穩的每一天 🌅' }
+    ];
+
+    const DEFAULT_NOTES = [
+      {
+        id: 'note-1',
+        authorRole: 'her',
+        authorName: '大口妹',
+        mood: '補寫當時心聲 💌',
+        date: '2026-07-22',
+        content: '嗰段時間每日都好難捱，好多說話收埋喺心底唔敢講，今日終於可以慢慢寫返低畀你睇。'
+      },
+      {
+        id: 'note-2',
+        authorRole: 'her',
+        authorName: '大口妹',
+        mood: '今日生活日常 ☕',
+        date: getTodayStr(),
+        content: '由今日開始，一齊記低我哋平淡但安穩嘅每一日。'
+      }
+    ];
+
+    const DEFAULT_MOODS = [
+      {
+        id: 'mood-1',
+        date: '2026-07-25',
+        weather: '🌧️ 低落',
+        note: '好掛住你，亦好掛住哥哥，嗰段日子真係好難撐。'
+      },
+      {
+        id: 'mood-2',
+        date: getTodayStr(),
+        weather: '🌤️ 變好中',
+        note: '整好咗我哋嘅專屬小宇宙，心情比以前踏實咗好多。'
+      }
+    ];
+
+    const DEFAULT_STARS = [
+      {
+        id: 'star-1',
+        date: getTodayStr(),
+        text: '多謝自己喺最難捱嘅低谷入面都冇放棄，一步步走到今日。'
+      }
+    ];
+
+    const DEFAULT_MILESTONES = [
+      {
+        id: 'ms-1',
+        date: '2026-07-15',
+        title: '最難捱的低谷與思念',
+        desc: '那段日子很黑很重，但心底依然盼望彼此平安、等待重新出發的一天。'
+      },
+      {
+        id: 'ms-2',
+        date: getTodayStr(),
+        title: '建立我們的小宇宙',
+        desc: '補寫當時的心底話，從今天起一起記錄每一個平淡而真實的日常。'
+      }
+    ];
+
+    const DEFAULT_CAPSULES = [
+      {
+        id: 'cap-1',
+        title: '給半年後的我們',
+        unlockDate: getFutureDateStr(180),
+        content: '希望打開這封信的時候，我們都已經變得更加平靜、健康和快樂，一起去了想去的地方！'
+      }
+    ];
+
+    const DEFAULT_WISHES = [
+      { id: 'w-1', title: '一起去海邊吹風看日落', date: '', done: false },
+      { id: 'w-2', title: '去吃一頓不趕時間的晚餐', date: '', done: false },
+      { id: 'w-3', title: '把每一日的小確幸都慢慢存進相簿', date: '', done: false }
+    ];
+
+    // ==========================================
+    // 2. 全域狀態管理
+    // ==========================================
+    let appConfig = { ...EMBEDDED_CONFIG };
+    let db = null;
+    let isCloudConnected = false;
+
+    let playlist = DEFAULT_PLAYLIST.map(s => ({ ...s, resolvedUrl: '' }));
+    let currentSongIdx = 0;
+
+    const STATUS_OPTIONS = [
+      { icon: '☀️', label: '心情晴朗' },
+      { icon: '💭', label: '好掛住你' },
+      { icon: '🫂', label: '需要抱抱' },
+      { icon: '🚗', label: '忙碌奔波中' },
+      { icon: '🌙', label: '準備休息啦' }
+    ];
+    let statusLamp = {
+      her: { icon: '☀️', label: '心情晴朗', updatedAt: '剛剛' },
+      him: { icon: '💭', label: '好掛住你', updatedAt: '剛剛' }
+    };
+
+    let slideshowIdx = 0;
+    let slideshowTimer = null;
+
+    let scratchQuotes = [...DEFAULT_SCRATCH_QUOTES];
+    let scratchIdx = 0;
+
+    let dailyQuestionIdx = 0;
+    let dailyQAnswers = [];
+
+    let praisesList = [...DEFAULT_PRAISES];
+    let placesList = [...DEFAULT_PLACES];
+
+    let mainLetterText = DEFAULT_MAIN_LETTER;
+    let mainLetterSign = '2026年7月 · 補寫給當時的你 ♥';
+    let stickyNote = {
+      text: '「無論今日過成點，記得我一直都喺度，返到屋企同我講聲。」',
+      author: '大口妹',
+      date: getTodayStr()
+    };
+    let hugQuotes = [...DEFAULT_HUG_QUOTES];
+    let hugIdx = 0;
+
+    let notesList = [...DEFAULT_NOTES];
+    let photosList = [];
+    let moodsList = [...DEFAULT_MOODS];
+    let starsList = [...DEFAULT_STARS];
+    let milestonesList = [...DEFAULT_MILESTONES];
+    let capsulesList = [...DEFAULT_CAPSULES];
+    let wishesList = [...DEFAULT_WISHES];
+    let couponsList = [...DEFAULT_COUPONS];
+    let quizzesList = [...DEFAULT_QUIZZES];
+
+    let selectedAuthor = 'her';
+    let selectedMoodTag = '補寫當時心聲 💌';
+    let selectedWeather = '☀️ 晴朗';
+    let pendingUploadFiles = [];
+    let currentLightboxPhotoId = null;
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getFutureDateStr(days) {
+      const d = new Date(Date.now() + days * 86400000);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // ==========================================
+    // 3. 初始化與儲存讀取
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initCanvasParticles();
+      loadLocalState();
+      setDefaultDateInputs();
+      checkPasscodeLock();
+      applyConfigToUI();
+      startLoveTimer();
+      renderAllSections();
+      initPlaylistSystem();
+      initScratchCard();
+      startHeroSlideshow();
+
+      if (appConfig.firebaseUrl) {
+        connectFirebase(appConfig.firebaseUrl);
+      }
+    });
+
+    function setDefaultDateInputs() {
+      const today = getTodayStr();
+      ['note-date-input', 'mood-date-input', 'star-date-input', 'ms-date-input', 'photo-date-input', 'sticky-date-input', 'place-date-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = today;
+      });
+      const capEl = document.getElementById('cap-unlock-input');
+      if (capEl) capEl.value = getFutureDateStr(90);
+    }
+
+    function loadLocalState() {
+      try {
+        const savedCfg = localStorage.getItem('love_space_cfg_v3');
+        if (savedCfg) appConfig = { ...appConfig, ...JSON.parse(savedCfg) };
+
+        const savedLetter = localStorage.getItem('love_space_letter_v3');
+        if (savedLetter) mainLetterText = savedLetter;
+
+        const savedSign = localStorage.getItem('love_space_sign_v3');
+        if (savedSign) mainLetterSign = savedSign;
+
+        const savedSticky = localStorage.getItem('love_space_sticky_v3');
+        if (savedSticky) stickyNote = JSON.parse(savedSticky);
+
+        const savedHugs = localStorage.getItem('love_space_hugs_v3');
+        if (savedHugs) hugQuotes = JSON.parse(savedHugs);
+
+        const savedNotes = localStorage.getItem('love_space_notes_v3');
+        if (savedNotes) notesList = JSON.parse(savedNotes);
+
+        const savedPhotos = localStorage.getItem('love_space_photos_v3');
+        if (savedPhotos) photosList = JSON.parse(savedPhotos);
+
+        const savedMoods = localStorage.getItem('love_space_moods_v3');
+        if (savedMoods) moodsList = JSON.parse(savedMoods);
+
+        const savedStars = localStorage.getItem('love_space_stars_v3');
+        if (savedStars) starsList = JSON.parse(savedStars);
+
+        const savedMs = localStorage.getItem('love_space_ms_v3');
+        if (savedMs) milestonesList = JSON.parse(savedMs);
+
+        const savedCaps = localStorage.getItem('love_space_caps_v3');
+        if (savedCaps) capsulesList = JSON.parse(savedCaps);
+
+        const savedWishes = localStorage.getItem('love_space_wishes_v3');
+        if (savedWishes) wishesList = JSON.parse(savedWishes);
+
+        const savedCoupons = localStorage.getItem('love_space_coupons_v3');
+        if (savedCoupons) couponsList = JSON.parse(savedCoupons);
+
+        const savedQuizzes = localStorage.getItem('love_space_quizzes_v3');
+        if (savedQuizzes) quizzesList = JSON.parse(savedQuizzes);
+
+        const savedStatus = localStorage.getItem('love_space_status_v3');
+        if (savedStatus) statusLamp = JSON.parse(savedStatus);
+
+        const savedScratch = localStorage.getItem('love_space_scratch_v3');
+        if (savedScratch) scratchQuotes = JSON.parse(savedScratch);
+
+        const savedDailyQ = localStorage.getItem('love_space_dailyq_v3');
+        if (savedDailyQ) dailyQAnswers = JSON.parse(savedDailyQ);
+
+        const savedPraises = localStorage.getItem('love_space_praises_v3');
+        if (savedPraises) praisesList = JSON.parse(savedPraises);
+
+        const savedPlaces = localStorage.getItem('love_space_places_v3');
+        if (savedPlaces) placesList = JSON.parse(savedPlaces);
+      } catch (e) {
+        console.warn('Local load error', e);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem('love_space_cfg_v3', JSON.stringify(appConfig));
+        localStorage.setItem('love_space_letter_v3', mainLetterText);
+        localStorage.setItem('love_space_sign_v3', mainLetterSign);
+        localStorage.setItem('love_space_sticky_v3', JSON.stringify(stickyNote));
+        localStorage.setItem('love_space_hugs_v3', JSON.stringify(hugQuotes));
+        localStorage.setItem('love_space_notes_v3', JSON.stringify(notesList));
+        localStorage.setItem('love_space_photos_v3', JSON.stringify(photosList));
+        localStorage.setItem('love_space_moods_v3', JSON.stringify(moodsList));
+        localStorage.setItem('love_space_stars_v3', JSON.stringify(starsList));
+        localStorage.setItem('love_space_ms_v3', JSON.stringify(milestonesList));
+        localStorage.setItem('love_space_caps_v3', JSON.stringify(capsulesList));
+        localStorage.setItem('love_space_wishes_v3', JSON.stringify(wishesList));
+        localStorage.setItem('love_space_coupons_v3', JSON.stringify(couponsList));
+        localStorage.setItem('love_space_quizzes_v3', JSON.stringify(quizzesList));
+        localStorage.setItem('love_space_status_v3', JSON.stringify(statusLamp));
+        localStorage.setItem('love_space_scratch_v3', JSON.stringify(scratchQuotes));
+        localStorage.setItem('love_space_dailyq_v3', JSON.stringify(dailyQAnswers));
+        localStorage.setItem('love_space_praises_v3', JSON.stringify(praisesList));
+        localStorage.setItem('love_space_places_v3', JSON.stringify(placesList));
+      } catch (e) {
+        showToast('本機儲存空間接近上限，建議保持連接 Firebase 雲端資料庫！');
+      }
+    }
+
+    // ==========================================
+    // 4. 7 首專屬黑膠循環音樂盒
+    // ==========================================
+    async function initPlaylistSystem() {
+      const player = document.getElementById('native-mp3-player');
+      const seekBar = document.getElementById('audio-seek-bar');
+      const curTimeEl = document.getElementById('audio-cur-time');
+      const durTimeEl = document.getElementById('audio-dur-time');
+
+      for (let i = 0; i < playlist.length; i++) {
+        for (const cand of playlist[i].candidates) {
+          try {
+            const res = await fetch(encodeURI(cand), { method: 'HEAD' });
+            if (res.ok) {
+              playlist[i].resolvedUrl = encodeURI(cand);
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+
+      renderPlaylistDrawer();
+      loadTrack(0, false);
+
+      player.addEventListener('timeupdate', () => {
+        if (player.duration) {
+          seekBar.value = (player.currentTime / player.duration) * 100;
+          curTimeEl.textContent = formatSec(player.currentTime);
+          durTimeEl.textContent = formatSec(player.duration);
+        }
+      });
+
+      player.addEventListener('play', () => updatePlayPauseUI(true));
+      player.addEventListener('pause', () => updatePlayPauseUI(false));
+      player.addEventListener('ended', () => nextSong(true));
+    }
+
+    function formatSec(sec) {
+      if (!sec || isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function loadTrack(idx, autoPlay = true) {
+      if (!playlist.length) return;
+      currentSongIdx = (idx + playlist.length) % playlist.length;
+      const song = playlist[currentSongIdx];
+      const player = document.getElementById('native-mp3-player');
+
+      document.getElementById('track-badge').textContent = `${currentSongIdx + 1} / ${playlist.length}`;
+      document.getElementById('current-song-title').textContent = song.title;
+      document.getElementById('current-song-artist').textContent = `${song.artist} · 全部循環中`;
+      document.getElementById('audio-seek-bar').value = 0;
+      document.getElementById('audio-cur-time').textContent = '0:00';
+      document.getElementById('audio-dur-time').textContent = '0:00';
+
+      renderPlaylistDrawer();
+
+      if (song.resolvedUrl) {
+        player.src = song.resolvedUrl;
+        if (autoPlay) player.play().catch(() => {});
+      } else {
+        player.removeAttribute('src');
+        updatePlayPauseUI(false);
+        if (autoPlay) {
+          showToast(`未偵測到《${song.title}》音訊檔，請點歌單「本地多選載入」或上傳至 GitHub 同目錄 🎵`);
+        }
+      }
+    }
+
+    function togglePlayPause() {
+      const player = document.getElementById('native-mp3-player');
+      const song = playlist[currentSongIdx];
+      if (!song || !song.resolvedUrl) {
+        document.getElementById('playlist-drawer').classList.remove('hidden');
+        showToast('請先點「本地多選載入」選取你手機/電腦的 MP3，或將 MP3 上傳至 GitHub 同目錄 🎵');
+        return;
+      }
+      if (player.paused) player.play().catch(() => {});
+      else player.pause();
+    }
+
+    function prevSong() { loadTrack(currentSongIdx - 1, true); }
+    function nextSong(autoPlay = true) { loadTrack(currentSongIdx + 1, autoPlay); }
+
+    function seekAudio(val) {
+      const player = document.getElementById('native-mp3-player');
+      if (player.duration) player.currentTime = (val / 100) * player.duration;
+    }
+
+    function togglePlaylistDrawer() {
+      document.getElementById('playlist-drawer').classList.toggle('hidden');
+    }
+
+    function handleMultiLocalAudioSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.sort((a, b) => a.name.localeCompare(b.name, 'zh-HK'));
+
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const lower = file.name.toLowerCase();
+        let matchedIdx = -1;
+        if (lower.includes('如愿') || lower.includes('如願') || lower.includes('song1')) matchedIdx = 0;
+        else if (lower.includes('倔强') || lower.includes('倔強') || lower.includes('song2')) matchedIdx = 1;
+        else if (lower.includes('乌梅') || lower.includes('烏梅') || lower.includes('song 3') || lower.includes('song3')) matchedIdx = 2;
+        else if (lower.includes('戒烟') || lower.includes('戒煙') || lower.includes('song4')) matchedIdx = 3;
+        else if (lower.includes('不将就') || lower.includes('不將就') || lower.includes('song5')) matchedIdx = 4;
+        else if (lower.includes('我爱你') || lower.includes('我愛你') || lower.includes('song 6') || lower.includes('song6')) matchedIdx = 5;
+        else if (lower.includes('乌兰巴托') || lower.includes('烏蘭巴托') || lower.includes('song7')) matchedIdx = 6;
+
+        if (matchedIdx !== -1 && playlist[matchedIdx]) {
+          playlist[matchedIdx].resolvedUrl = url;
+        } else {
+          const cleanName = file.name.replace(/\.[^/.]+$/, '');
+          playlist.push({ title: cleanName, artist: '本地匯入歌曲', candidates: [], resolvedUrl: url });
+        }
+      });
+
+      renderPlaylistDrawer();
+      closeModal('settings-modal');
+      const firstReady = playlist.findIndex(s => !!s.resolvedUrl);
+      if (firstReady !== -1) loadTrack(firstReady, true);
+      showToast(`已成功載入 ${files.length} 首歌曲，開始順序循環播放 🎶`);
+    }
+
+    function updatePlayPauseUI(isPlaying) {
+      const btn = document.getElementById('play-pause-btn');
+      const disc = document.getElementById('vinyl-disc');
+      if (isPlaying) {
+        btn.innerHTML = '<i data-lucide="pause" class="w-4 h-4 fill-white"></i>';
+        disc.classList.remove('vinyl-paused');
+      } else {
+        btn.innerHTML = '<i data-lucide="play" class="w-4 h-4 fill-white"></i>';
+        disc.classList.add('vinyl-paused');
+      }
+      lucide.createIcons();
+    }
+
+    function renderPlaylistDrawer() {
+      const container = document.getElementById('playlist-items');
+      if (!container) return;
+      container.innerHTML = playlist.map((s, idx) => {
+        const active = idx === currentSongIdx;
+        const ready = !!s.resolvedUrl;
+        return `
+          <div onclick="loadTrack(${idx}, true)" class="cursor-pointer rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-xs transition ${active ? 'bg-rose-100/90 text-[#7A3544] font-bold' : 'hover:bg-white/80 text-rose-950/80'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[10px] w-4 text-center font-mono ${active ? 'text-rose-600' : 'text-rose-400'}">${active ? '▶' : idx + 1}</span>
+              <span class="truncate">${escapeHTML(s.title)}</span>
+              <span class="text-[10px] text-rose-700/65 truncate">— ${escapeHTML(s.artist)}</span>
+            </div>
+            <span class="text-[9px] px-1.5 py-0.5 rounded-full shrink-0 ${ready ? 'bg-emerald-100 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}">
+              ${ready ? '可播放' : '待載入'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 5. Firebase 雲端資料庫接駁
+    // ==========================================
+    function connectFirebase(rawInput) {
+      let dbUrl = rawInput.trim();
+      const match = dbUrl.match(/https:\/\/[a-zA-Z0-9-]+\.(firebaseio\.com|firebasedatabase\.app)/);
+      if (match) dbUrl = match[0];
+      if (!dbUrl.startsWith('https://')) {
+        showToast('請輸入有效的 Firebase databaseURL');
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({ databaseURL: dbUrl });
+        } else {
+          firebase.app().delete().then(() => {
+            firebase.initializeApp({ databaseURL: dbUrl });
+            attachFirebaseListeners();
+          });
+          return;
+        }
+        attachFirebaseListeners();
+      } catch (err) {
+        console.error(err);
+        showToast('Firebase 連線失敗，請檢查網址');
+      }
+    }
+
+    function attachFirebaseListeners() {
+      db = firebase.database();
+      db.ref('.info/connected').on('value', (snap) => {
+        isCloudConnected = !!snap.val();
+        updateSyncBadge(isCloudConnected);
+      });
+
+      db.ref('loveSpace/config').on('value', (snap) => {
+        if (snap.exists()) {
+          const val = snap.val();
+          if (val.herName) appConfig.herName = val.herName;
+          if (val.himName) appConfig.himName = val.himName;
+          if (val.startDate) appConfig.startDate = val.startDate;
+          applyConfigToUI();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/mainLetter').on('value', (snap) => {
+        if (snap.exists()) {
+          const val = snap.val();
+          mainLetterText = val.content || DEFAULT_MAIN_LETTER;
+          mainLetterSign = val.sign || mainLetterSign;
+          renderMainLetter();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/stickyNote').on('value', (snap) => {
+        if (snap.exists()) {
+          stickyNote = snap.val();
+          renderStickyNote();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/statusLamp').on('value', (snap) => {
+        if (snap.exists()) {
+          statusLamp = { ...statusLamp, ...snap.val() };
+          renderStatusLamp();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/scratchQuotes').on('value', (snap) => {
+        if (snap.exists()) {
+          scratchQuotes = snap.val();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/dailyQAnswers').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          dailyQAnswers = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderDailyQuestion();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/praises').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          praisesList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderPraises();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/places').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          placesList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderPlaces();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/hugQuotes').on('value', (snap) => {
+        if (snap.exists()) {
+          hugQuotes = snap.val();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/notes').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          notesList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderNotesList();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/photos').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          photosList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderPhotoGrid();
+          renderHeroSlideshow();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/moods').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          moodsList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderMoodList();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/stars').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          starsList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderStarJar();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/milestones').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          milestonesList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderMilestones();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/capsules').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          capsulesList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderCapsules();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/wishes').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          wishesList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderWishes();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/coupons').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          couponsList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderCoupons();
+          saveLocalState();
+        }
+      });
+
+      db.ref('loveSpace/quizzes').on('value', (snap) => {
+        if (snap.exists()) {
+          const obj = snap.val();
+          quizzesList = Object.keys(obj).map(k => ({ id: k, ...obj[k] }));
+          renderQuizzes();
+          saveLocalState();
+        }
+      });
+    }
+
+    function updateSyncBadge(connected) {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = '雲端已同步';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = appConfig.firebaseUrl ? '連線中...' : '私密本機模式';
+      }
+    }
+
+    // ==========================================
+    // 6. 介面渲染與互動功能邏輯
+    // ==========================================
+    function applyConfigToUI() {
+      document.getElementById('display-her-name').textContent = appConfig.herName || '大口妹';
+      document.getElementById('display-him-name').textContent = appConfig.himName || '大口仔';
+      document.getElementById('display-start-date').textContent = appConfig.startDate || '2025-12-26';
+      document.getElementById('write-her-label').textContent = appConfig.herName || '大口妹';
+      document.getElementById('write-him-label').textContent = appConfig.himName || '大口仔';
+      renderStatusLamp();
+    }
+
+    function cycleStatusLamp(role) {
+      const cur = statusLamp[role] || STATUS_OPTIONS[0];
+      const curIndex = STATUS_OPTIONS.findIndex(o => o.label === cur.label);
+      const next = STATUS_OPTIONS[(curIndex + 1) % STATUS_OPTIONS.length];
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      statusLamp[role] = { icon: next.icon, label: next.label, updatedAt: timeStr };
+      renderStatusLamp();
+      saveLocalState();
+      if (db) db.ref('loveSpace/statusLamp/' + role).set(statusLamp[role]);
+      showToast(`已切換狀態：${next.icon} ${next.label}`);
+    }
+
+    function renderStatusLamp() {
+      const container = document.getElementById('status-lamp-container');
+      if (!container) return;
+      const her = statusLamp.her || STATUS_OPTIONS[0];
+      const him = statusLamp.him || STATUS_OPTIONS[1];
+      container.innerHTML = `
+        <div onclick="cycleStatusLamp('her')" class="cursor-pointer bg-rose-50/80 hover:bg-rose-100/80 rounded-2xl p-2.5 border border-rose-200/80 flex items-center justify-between transition active:scale-95">
+          <div class="min-w-0">
+            <p class="text-[10px] text-rose-700/75 truncate">🎀 ${escapeHTML(appConfig.herName || '大口妹')}</p>
+            <p class="text-xs font-bold text-rose-950 mt-0.5 truncate">${her.icon} ${escapeHTML(her.label)}</p>
+          </div>
+          <span class="text-[9px] text-rose-500 shrink-0">${escapeHTML(her.updatedAt || '')}</span>
+        </div>
+        <div onclick="cycleStatusLamp('him')" class="cursor-pointer bg-purple-50/80 hover:bg-purple-100/80 rounded-2xl p-2.5 border border-purple-200/80 flex items-center justify-between transition active:scale-95">
+          <div class="min-w-0">
+            <p class="text-[10px] text-purple-700/75 truncate">🧸 ${escapeHTML(appConfig.himName || '大口仔')}</p>
+            <p class="text-xs font-bold text-purple-950 mt-0.5 truncate">${him.icon} ${escapeHTML(him.label)}</p>
+          </div>
+          <span class="text-[9px] text-purple-500 shrink-0">${escapeHTML(him.updatedAt || '')}</span>
+        </div>
+      `;
+    }
+
+    function startHeroSlideshow() {
+      renderHeroSlideshow();
+      if (slideshowTimer) clearInterval(slideshowTimer);
+      slideshowTimer = setInterval(() => {
+        if (photosList.length > 1) {
+          slideshowIdx = (slideshowIdx + 1) % photosList.length;
+          renderHeroSlideshow();
+        }
+      }, 4500);
+    }
+
+    function renderHeroSlideshow() {
+      const stage = document.getElementById('slideshow-stage');
+      if (!stage) return;
+      if (!photosList.length) {
+        stage.innerHTML = `
+          <div onclick="openPhotoUploadModal()" class="cursor-pointer text-center px-6 space-y-1.5">
+            <div class="text-2xl">🎞️</div>
+            <p class="font-serif text-xs font-bold text-[#7A3544]">點擊上傳你們的合照</p>
+            <p class="text-[11px] text-rose-800/70">上傳後這裡會自動輪播展示你們的甜蜜回憶照片</p>
+          </div>
+        `;
+        return;
+      }
+      const p = photosList[slideshowIdx % photosList.length];
+      stage.innerHTML = `
+        <img src="${p.dataUrl}" alt="甜蜜輪播" class="w-full h-full object-cover transition-all duration-700" />
+        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent p-3.5 text-white flex items-end justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-handwriting text-sm truncate">${escapeHTML(p.caption)}</p>
+            <p class="text-[10px] text-rose-200">${escapeHTML(p.date)} · ${escapeHTML(p.location)}</p>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/25 backdrop-blur-sm shrink-0">
+            ${(slideshowIdx % photosList.length) + 1} / ${photosList.length}
+          </span>
+        </div>
+      `;
+    }
+
+    function initScratchCard() {
+      const canvas = document.getElementById('scratch-canvas');
+      if (!canvas) return;
+      document.getElementById('scratch-secret-text').textContent = scratchQuotes[scratchIdx % scratchQuotes.length];
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 320;
+      canvas.height = rect.height || 96;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#E8C5CE');
+      grad.addColorStop(0.5, '#D9D2E9');
+      grad.addColorStop(1, '#F3D1DC');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#7A3544';
+      ctx.font = 'bold 13px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ 用手指刮開這張秘密情話卡 ✨', canvas.width / 2, canvas.height / 2);
+
+      let isDrawing = false;
+      function scratchAt(clientX, clientY) {
+        const b = canvas.getBoundingClientRect();
+        const x = (clientX - b.left) * (canvas.width / b.width);
+        const y = (clientY - b.top) * (canvas.height / b.height);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.onpointerdown = (e) => { isDrawing = true; scratchAt(e.clientX, e.clientY); };
+      canvas.onpointermove = (e) => { if (isDrawing) scratchAt(e.clientX, e.clientY); };
+      window.addEventListener('pointerup', () => { isDrawing = false; });
+    }
+
+    function nextScratchCard() {
+      scratchIdx = (scratchIdx + 1) % scratchQuotes.length;
+      initScratchCard();
+    }
+
+    function openScratchModal() { openModal('scratch-modal'); }
+
+    function saveNewScratchQuote() {
+      const val = document.getElementById('scratch-new-input').value.trim();
+      if (!val) return showToast('請輸入秘密情話');
+      scratchQuotes.unshift(`「${val}」`);
+      scratchIdx = 0;
+      document.getElementById('scratch-new-input').value = '';
+      initScratchCard();
+      saveLocalState();
+      if (db) db.ref('loveSpace/scratchQuotes').set(scratchQuotes);
+      closeModal('scratch-modal');
+      showToast('已加入秘密刮刮樂卡池 🎫');
+    }
+
+    function nextDailyQuestion() {
+      dailyQuestionIdx = (dailyQuestionIdx + 1) % DEFAULT_DAILY_QUESTIONS.length;
+      renderDailyQuestion();
+    }
+
+    function saveDailyQuestionAnswer() {
+      const ans = document.getElementById('daily-q-answer-input').value.trim();
+      if (!ans) return showToast('寫下你的回答吧');
+      const qText = DEFAULT_DAILY_QUESTIONS[dailyQuestionIdx];
+      const item = {
+        id: 'dq-' + Date.now(),
+        question: qText,
+        author: appConfig.herName || '大口妹',
+        answer: ans,
+        date: getTodayStr()
+      };
+      dailyQAnswers.unshift(item);
+      document.getElementById('daily-q-answer-input').value = '';
+      renderDailyQuestion();
+      saveLocalState();
+      if (db) db.ref('loveSpace/dailyQAnswers/' + item.id).set(item);
+      showToast('已保存你的回答 📖');
+    }
+
+    function renderDailyQuestion() {
+      const qEl = document.getElementById('daily-q-text');
+      const listEl = document.getElementById('daily-q-answers-list');
+      if (!qEl || !listEl) return;
+      const curQ = DEFAULT_DAILY_QUESTIONS[dailyQuestionIdx];
+      qEl.textContent = curQ;
+
+      const matched = dailyQAnswers.filter(a => a.question === curQ);
+      listEl.innerHTML = matched.map(a => `
+        <div class="bg-white/85 rounded-xl px-3 py-2 border border-purple-100 text-xs">
+          <div class="flex items-center justify-between text-[10px] text-purple-700 font-bold">
+            <span>💬 ${escapeHTML(a.author)}</span>
+            <span>${escapeHTML(a.date)}</span>
+          </div>
+          <p class="text-purple-950 mt-0.5">${escapeHTML(a.answer)}</p>
+        </div>
+      `).join('');
+    }
+
+    function openPraiseModal() { openModal('praise-modal'); }
+
+    function saveNewPraise() {
+      const target = document.getElementById('praise-target-input').value.trim() || '我自己';
+      const text = document.getElementById('praise-text-input').value.trim();
+      if (!text) return showToast('寫下一句讚美的話吧');
+      const item = { id: 'pr-' + Date.now(), date: getTodayStr(), target, text };
+      praisesList.unshift(item);
+      document.getElementById('praise-target-input').value = '';
+      document.getElementById('praise-text-input').value = '';
+      renderPraises();
+      saveLocalState();
+      if (db) db.ref('loveSpace/praises/' + item.id).set(item);
+      closeModal('praise-modal');
+      showToast('已記下今日小讚美 🌸');
+    }
+
+    function renderPraises() {
+      const el = document.getElementById('praise-list');
+      if (!el) return;
+      el.innerHTML = praisesList.slice(0, 6).map(p => `
+        <div class="bg-rose-50/75 rounded-2xl px-3.5 py-2.5 border border-rose-100 text-xs">
+          <div class="flex items-center justify-between text-[10px] text-rose-700 font-bold">
+            <span>🌷 讚美：${escapeHTML(p.target)}</span>
+            <span class="font-handwriting">${escapeHTML(p.date)}</span>
+          </div>
+          <p class="text-rose-950 mt-0.5 leading-relaxed">${escapeHTML(p.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    function openPlaceModal() { openModal('place-modal'); }
+
+    function saveNewPlace() {
+      const name = document.getElementById('place-name-input').value.trim();
+      const date = document.getElementById('place-date-input').value || getTodayStr();
+      const note = document.getElementById('place-note-input').value.trim();
+      if (!name) return showToast('請輸入地點名稱');
+      const item = { id: 'pl-' + Date.now(), name, date, note: note || '一起留下的美好足跡' };
+      placesList.unshift(item);
+      document.getElementById('place-name-input').value = '';
+      document.getElementById('place-note-input').value = '';
+      renderPlaces();
+      saveLocalState();
+      if (db) db.ref('loveSpace/places/' + item.id).set(item);
+      closeModal('place-modal');
+      showToast('已插上新足跡旗幟 📍');
+    }
+
+    function renderPlaces() {
+      const el = document.getElementById('place-list');
+      if (!el) return;
+      el.innerHTML = placesList.map(pl => `
+        <div class="bg-emerald-50/70 rounded-2xl p-3 border border-emerald-200/80 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-[#2F5D50] truncate">📍 ${escapeHTML(pl.name)}</span>
+            <span class="text-[10px] text-emerald-700 font-handwriting shrink-0">${escapeHTML(pl.date)}</span>
+          </div>
+          <p class="text-[11px] text-emerald-950/80 leading-relaxed">${escapeHTML(pl.note)}</p>
+        </div>
+      `).join('');
+    }
+
+    let autoFireworksTriggered = false;
+
+    function startLoveTimer() {
+      function tick() {
+        const startStr = appConfig.startDate || '2025-12-26';
+        const start = new Date(startStr + 'T00:00:00');
+        const now = new Date();
+        let diff = Math.max(0, now - start);
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / 1000 / 60) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('timer-days').textContent = days;
+        document.getElementById('timer-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('timer-minutes').textContent = String(mins).padStart(2, '0');
+        document.getElementById('timer-seconds').textContent = String(secs).padStart(2, '0');
+
+        const annivDate = new Date(start.getFullYear() + 1, start.getMonth(), start.getDate(), 0, 0, 0);
+        const annivDiff = annivDate - now;
+        const titleEl = document.getElementById('anniv-countdown-title');
+        const textEl = document.getElementById('anniv-countdown-text');
+
+        if (annivDiff > 0) {
+          const aDays = Math.floor(annivDiff / (1000 * 60 * 60 * 24));
+          const aHours = Math.floor((annivDiff / (1000 * 60 * 60)) % 24);
+          const aMins = Math.floor((annivDiff / 1000 / 60) % 60);
+          titleEl.textContent = '距離 12·26 一週年紀念日';
+          textEl.textContent = `還有 ${aDays} 天 ${aHours} 小時 ${aMins} 分鐘`;
+        } else if (annivDiff > -86400000) {
+          titleEl.textContent = '🎉 今天是我們的 12·26 一週年！';
+          textEl.textContent = '一週年快樂！願往後餘生歲歲年年都在一起 ♥';
+          if (!autoFireworksTriggered) {
+            autoFireworksTriggered = true;
+            launchAnniversaryFireworks();
+          }
+        } else {
+          titleEl.textContent = '✨ 已攜手跨過 12·26 一週年里程碑';
+          textEl.textContent = '正一起邁向屬於我們的第二年美好時光 ♥';
+        }
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function openYearReviewModal() {
+      const start = new Date((appConfig.startDate || '2025-12-26') + 'T00:00:00');
+      const days = Math.max(1, Math.floor((new Date() - start) / 86400000));
+      document.getElementById('rev-days').textContent = days;
+      document.getElementById('rev-photos').textContent = photosList.length;
+      document.getElementById('rev-notes').textContent = notesList.length;
+      document.getElementById('rev-stars').textContent = starsList.length;
+      openModal('year-review-modal');
+    }
+
+    function launchAnniversaryFireworks() {
+      const fwCanvas = document.getElementById('fireworks-canvas');
+      fwCanvas.classList.remove('hidden');
+      const ctx = fwCanvas.getContext('2d');
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+
+      showToast('🎆 12·26 一週年快樂！願我們所求皆如願 ♥');
+
+      const sparks = [];
+      const colors = ['#FF6B8B', '#FFD166', '#F497DA', '#A0C4FF', '#FFADAD', '#FFFFFF'];
+
+      function createBurst(cx, cy) {
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 42; i++) {
+          const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.2;
+          const speed = Math.random() * 4.5 + 1.8;
+          sparks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color,
+            size: Math.random() * 2.5 + 1.5
+          });
+        }
+      }
+
+      let burstCount = 0;
+      const burstInterval = setInterval(() => {
+        createBurst(
+          fwCanvas.width * (0.2 + Math.random() * 0.6),
+          fwCanvas.height * (0.18 + Math.random() * 0.42)
+        );
+        burstCount++;
+        if (burstCount >= 8) clearInterval(burstInterval);
+      }, 420);
+
+      let frameId;
+      const startTime = Date.now();
+      function animateFw() {
+        ctx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.05;
+          s.alpha -= 0.015;
+          if (s.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = s.alpha;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        if (Date.now() - startTime < 5200 || sparks.length > 0) {
+          frameId = requestAnimationFrame(animateFw);
+        } else {
+          cancelAnimationFrame(frameId);
+          fwCanvas.classList.add('hidden');
+        }
+      }
+      animateFw();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn flex-1 py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-rose-800 hover:bg-rose-50/70 transition';
+      });
+      const activeBtn = document.getElementById('nav-' + tabId);
+      activeBtn.className = 'nav-btn flex-1 py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold bg-gradient-to-r from-[#D46A7E] to-[#B85266] text-white shadow-sm transition';
+    }
+
+    function renderAllSections() {
+      renderMainLetter();
+      renderStickyNote();
+      renderStatusLamp();
+      renderHeroSlideshow();
+      renderNotesList();
+      renderPhotoGrid();
+      renderDailyQuestion();
+      renderPraises();
+      renderMoodList();
+      renderStarJar();
+      renderPlaces();
+      renderMilestones();
+      renderCapsules();
+      renderWishes();
+      renderCoupons();
+      renderQuizzes();
+    }
+
+    // 🎟️ 12·26 寵愛兌換券邏輯 (支援新增、編輯、刪除、兌換蓋章)
+    function openCouponModal(editId = '') {
+      const heading = document.getElementById('coupon-modal-heading');
+      const idInput = document.getElementById('coupon-edit-id');
+      const titleInput = document.getElementById('coupon-title-input');
+      const descInput = document.getElementById('coupon-desc-input');
+
+      if (editId) {
+        const target = couponsList.find(c => c.id === editId);
+        if (target) {
+          heading.textContent = '編輯寵愛兌換券';
+          idInput.value = target.id;
+          titleInput.value = target.title;
+          descInput.value = target.desc;
+        }
+      } else {
+        heading.textContent = '製作一張專屬寵愛兌換券';
+        idInput.value = '';
+        titleInput.value = '';
+        descInput.value = '';
+      }
+      openModal('coupon-modal');
+    }
+
+    function saveCouponForm() {
+      const editId = document.getElementById('coupon-edit-id').value;
+      const title = document.getElementById('coupon-title-input').value.trim();
+      const desc = document.getElementById('coupon-desc-input').value.trim();
+      if (!title) return showToast('請輸入票券名稱');
+
+      if (editId) {
+        const target = couponsList.find(c => c.id === editId);
+        if (target) {
+          target.title = title;
+          target.desc = desc || '隨時憑券兌換專屬寵愛一次';
+          if (db) db.ref('loveSpace/coupons/' + target.id).set(target);
+        }
+        showToast('寵愛兌換券已更新 🎟️');
+      } else {
+        const cp = { id: 'cp-' + Date.now(), title, desc: desc || '隨時憑券兌換專屬寵愛一次', used: false };
+        couponsList.unshift(cp);
+        if (db) db.ref('loveSpace/coupons/' + cp.id).set(cp);
+        showToast('已發行新寵愛兌換券 🎟️');
+      }
+
+      renderCoupons();
+      saveLocalState();
+      closeModal('coupon-modal');
+    }
+
+    function deleteCoupon(event, id) {
+      event.stopPropagation();
+      couponsList = couponsList.filter(c => c.id !== id);
+      renderCoupons();
+      saveLocalState();
+      if (db) db.ref('loveSpace/coupons/' + id).remove();
+      showToast('已刪除該張兌換券');
+    }
+
+    function editCoupon(event, id) {
+      event.stopPropagation();
+      openCouponModal(id);
+    }
+
+    function toggleCouponUsed(id) {
+      const target = couponsList.find(c => c.id === id);
+      if (!target) return;
+      target.used = !target.used;
+      renderCoupons();
+      saveLocalState();
+      if (db) db.ref('loveSpace/coupons/' + id + '/used').set(target.used);
+      showToast(target.used ? '已蓋章使用這張寵愛券 💕' : '已恢復為可使用狀態');
+    }
+
+    function renderCoupons() {
+      const container = document.getElementById('coupon-list');
+      container.innerHTML = couponsList.map(c => `
+        <div onclick="toggleCouponUsed('${c.id}')" class="coupon-ticket rounded-2xl p-3.5 px-4 cursor-pointer transition active:scale-[0.98] ${c.used ? 'opacity-65' : 'shadow-sm'}">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="font-serif text-xs font-bold text-[#7A3544]">${escapeHTML(c.title)}</h4>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${c.used ? 'bg-neutral-200 text-neutral-600' : 'bg-rose-500 text-white'}">
+              ${c.used ? '已兌換' : '可使用'}
+            </span>
+          </div>
+          <p class="text-[11px] text-rose-900/75 mt-1 leading-relaxed">${escapeHTML(c.desc)}</p>
+          <div class="mt-2 pt-1.5 border-t border-rose-200/50 flex items-center justify-end gap-2 text-[10px]">
+            <button onclick="editCoupon(event, '${c.id}')" class="text-rose-700 hover:underline flex items-center gap-0.5">
+              <i data-lucide="edit-2" class="w-3 h-3"></i> 編輯
+            </button>
+            <button onclick="deleteCoupon(event, '${c.id}')" class="text-neutral-400 hover:text-rose-600 flex items-center gap-0.5">
+              <i data-lucide="trash-2" class="w-3 h-3"></i> 刪除
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // 🧩 默契問答
+    function openQuizModal() { openModal('quiz-modal'); }
+
+    function saveNewQuiz() {
+      const question = document.getElementById('quiz-q-input').value.trim();
+      const answer = document.getElementById('quiz-a-input').value.trim();
+      if (!question || !answer) return showToast('請完整填寫問題與答案');
+
+      const qz = { id: 'qz-' + Date.now(), question, answer };
+      quizzesList.unshift(qz);
+      document.getElementById('quiz-q-input').value = '';
+      document.getElementById('quiz-a-input').value = '';
+      renderQuizzes();
+      saveLocalState();
+      if (db) db.ref('loveSpace/quizzes/' + qz.id).set(qz);
+      closeModal('quiz-modal');
+      showToast('已加入默契問答卡 🧩');
+    }
+
+    function toggleQuizAnswer(id) {
+      const el = document.getElementById('quiz-ans-' + id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function renderQuizzes() {
+      const container = document.getElementById('quiz-list');
+      container.innerHTML = quizzesList.map((q, idx) => `
+        <div onclick="toggleQuizAnswer('${q.id}')" class="cursor-pointer bg-amber-50/75 rounded-2xl p-3.5 border border-amber-200/80 space-y-1.5 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-950">Q${idx + 1}. ${escapeHTML(q.question)}</span>
+            <span class="text-[10px] text-amber-700 bg-white/90 px-2 py-0.5 rounded-full shrink-0">點擊看答案</span>
+          </div>
+          <p id="quiz-ans-${q.id}" class="hidden text-xs text-rose-800 font-medium pt-1.5 border-t border-amber-200/60">
+            💡 ${escapeHTML(q.answer)}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    // 情書信封
+    function toggleEnvelope() {
+      const box = document.getElementById('envelope-container');
+      box.classList.toggle('opened');
+      const hint = document.getElementById('envelope-hint');
+      hint.textContent = box.classList.contains('opened')
+        ? '信封已展開 · 慢慢細閱我想對你說的話'
+        : '輕觸火漆印章，展開我想補寫給你的心底話 💌';
+    }
+
+    function renderMainLetter() {
+      document.getElementById('main-letter-content').textContent = mainLetterText;
+      document.getElementById('main-letter-sign').textContent = mainLetterSign;
+    }
+
+    function openEditMainLetterModal() {
+      document.getElementById('edit-letter-textarea').value = mainLetterText;
+      document.getElementById('edit-letter-sign-input').value = mainLetterSign;
+      openModal('edit-letter-modal');
+    }
+
+    function clearMainLetter() {
+      document.getElementById('edit-letter-textarea').value = '';
+      document.getElementById('edit-letter-textarea').focus();
+      showToast('已清空文字，可直接重寫或按儲存清空 ✍️');
+    }
+
+    function saveMainLetter() {
+      const txt = document.getElementById('edit-letter-textarea').value.trim();
+      const sign = document.getElementById('edit-letter-sign-input').value.trim();
+      mainLetterText = txt || '（暫未填寫情書內容，點擊右上角「編輯主情書與日期」隨時寫下你的心底話 ♥）';
+      if (sign) mainLetterSign = sign;
+      renderMainLetter();
+      saveLocalState();
+      if (db) db.ref('loveSpace/mainLetter').set({ content: mainLetterText, sign: mainLetterSign });
+      closeModal('edit-letter-modal');
+      showToast('主情書已更新並同步 💕');
+    }
+
+    // 悄悄話便利貼
+    function renderStickyNote() {
+      document.getElementById('sticky-note-text').textContent = stickyNote.text;
+      document.getElementById('sticky-note-author').textContent = `—— 來自：${stickyNote.author}`;
+      document.getElementById('sticky-note-date').textContent = stickyNote.date;
+    }
+
+    function openStickyModal() {
+      document.getElementById('sticky-input').value = stickyNote.text;
+      document.getElementById('sticky-author-input').value = stickyNote.author;
+      document.getElementById('sticky-date-input').value = stickyNote.date || getTodayStr();
+      openModal('sticky-modal');
+    }
+
+    function saveStickyNote() {
+      const text = document.getElementById('sticky-input').value.trim();
+      if (!text) return showToast('請寫下便條內容');
+      stickyNote = {
+        text,
+        author: document.getElementById('sticky-author-input').value.trim() || appConfig.herName,
+        date: document.getElementById('sticky-date-input').value || getTodayStr()
+      };
+      renderStickyNote();
+      saveLocalState();
+      if (db) db.ref('loveSpace/stickyNote').set(stickyNote);
+      closeModal('sticky-modal');
+      showToast('已貼上新便利貼');
+    }
+
+    // 抱抱我安慰小語
+    function triggerHugComfort() {
+      document.getElementById('hug-quote-text').textContent = hugQuotes[hugIdx % hugQuotes.length];
+      openModal('hug-modal');
+    }
+
+    function nextHugQuote() {
+      hugIdx = (hugIdx + 1) % hugQuotes.length;
+      document.getElementById('hug-quote-text').textContent = hugQuotes[hugIdx];
+    }
+
+    function toggleAddHugBox() {
+      document.getElementById('add-hug-box').classList.toggle('hidden');
+    }
+
+    function saveNewHugQuote() {
+      const val = document.getElementById('new-hug-input').value.trim();
+      if (!val) return;
+      hugQuotes.unshift(`「${val}」`);
+      hugIdx = 0;
+      document.getElementById('hug-quote-text').textContent = hugQuotes[0];
+      document.getElementById('new-hug-input').value = '';
+      document.getElementById('add-hug-box').classList.add('hidden');
+      saveLocalState();
+      if (db) db.ref('loveSpace/hugQuotes').set(hugQuotes);
+      showToast('已加入安慰語錄庫');
+    }
+
+    // 心聲日記
+    function selectAuthor(role) {
+      selectedAuthor = role;
+      const herBtn = document.getElementById('author-btn-her');
+      const himBtn = document.getElementById('author-btn-him');
+      if (role === 'her') {
+        herBtn.className = 'py-2 px-2 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 text-xs font-semibold transition flex items-center justify-center gap-1';
+        himBtn.className = 'py-2 px-2 rounded-xl border border-rose-200 bg-white/70 text-rose-700 text-xs font-medium transition flex items-center justify-center gap-1';
+      } else {
+        himBtn.className = 'py-2 px-2 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 text-xs font-semibold transition flex items-center justify-center gap-1';
+        herBtn.className = 'py-2 px-2 rounded-xl border border-rose-200 bg-white/70 text-rose-700 text-xs font-medium transition flex items-center justify-center gap-1';
+      }
+    }
+
+    function selectMood(tag) {
+      selectedMoodTag = tag;
+      document.querySelectorAll('.mood-chip').forEach(btn => {
+        if (btn.textContent === tag) {
+          btn.className = 'mood-chip active px-3 py-1.5 rounded-full text-xs bg-rose-500 text-white shadow-sm transition';
+        } else {
+          btn.className = 'mood-chip px-3 py-1.5 rounded-full text-xs bg-white/85 text-rose-800 border border-rose-200 transition';
+        }
+      });
+    }
+
+    function submitNewNote() {
+      const content = document.getElementById('note-input').value.trim();
+      const dateVal = document.getElementById('note-date-input').value || getTodayStr();
+      if (!content) return showToast('請先寫低你想講嘅說話');
+
+      const newNote = {
+        id: 'note-' + Date.now(),
+        authorRole: selectedAuthor,
+        authorName: selectedAuthor === 'her' ? appConfig.herName : appConfig.himName,
+        mood: selectedMoodTag,
+        date: dateVal,
+        content
+      };
+
+      notesList.unshift(newNote);
+      document.getElementById('note-input').value = '';
+      renderNotesList();
+      saveLocalState();
+      if (db) db.ref('loveSpace/notes/' + newNote.id).set(newNote);
+      showToast('心聲已保存');
+    }
+
+    function editNote(id) {
+      const target = notesList.find(n => n.id === id);
+      if (!target) return;
+      document.getElementById('note-input').value = target.content;
+      if (target.date) document.getElementById('note-date-input').value = target.date;
+      if (target.authorRole) selectAuthor(target.authorRole);
+      if (target.mood) selectMood(target.mood);
+      notesList = notesList.filter(n => n.id !== id);
+      renderNotesList();
+      saveLocalState();
+      if (db) db.ref('loveSpace/notes/' + id).remove();
+      document.getElementById('note-input').focus();
+      showToast('已載入至輸入框，修改後按保存即可 ✍️');
+    }
+
+    function deleteNote(id) {
+      notesList = notesList.filter(n => n.id !== id);
+      renderNotesList();
+      saveLocalState();
+      if (db) db.ref('loveSpace/notes/' + id).remove();
+      showToast('已刪除該篇心聲');
+    }
+
+    function renderNotesList() {
+      const container = document.getElementById('notes-list');
+      const sorted = [...notesList].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (!sorted.length) {
+        container.innerHTML = '<p class="text-center text-xs text-rose-700/60 py-4">暫時未有心聲紀錄，寫下第一篇吧 💌</p>';
+        return;
+      }
+      container.innerHTML = sorted.map(n => `
+        <div class="bg-white/85 rounded-2xl p-4 border border-rose-100 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-rose-900">${n.authorRole === 'him' ? '🧸' : '🎀'} ${escapeHTML(n.authorName)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[11px]">${escapeHTML(n.mood)}</span>
+            </div>
+            <div class="flex items-center gap-2 text-rose-700/70">
+              <span class="font-handwriting text-sm">${escapeHTML(n.date)}</span>
+              <button onclick="editNote('${n.id}')" title="編輯此篇" class="text-rose-400 hover:text-rose-700"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+              <button onclick="deleteNote('${n.id}')" title="刪除此篇" class="text-rose-300 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+          <p class="text-sm text-[#4A353B] leading-relaxed whitespace-pre-line">${escapeHTML(n.content)}</p>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // 心情天氣
+    function openMoodModal() { openModal('mood-modal'); }
+
+    function selectWeather(w) {
+      selectedWeather = w;
+      document.querySelectorAll('.weather-opt').forEach(btn => {
+        if (btn.textContent === w) {
+          btn.className = 'weather-opt py-2 rounded-xl border-2 border-rose-400 bg-rose-50 text-xs font-medium';
+        } else {
+          btn.className = 'weather-opt py-2 rounded-xl border border-rose-200 text-xs';
+        }
+      });
+    }
+
+    function saveMoodEntry() {
+      const date = document.getElementById('mood-date-input').value || getTodayStr();
+      const note = document.getElementById('mood-note-input').value.trim();
+      if (!note) return showToast('寫一句簡短心情吧');
+
+      const entry = { id: 'mood-' + Date.now(), date, weather: selectedWeather, note };
+      moodsList.unshift(entry);
+      document.getElementById('mood-note-input').value = '';
+      renderMoodList();
+      saveLocalState();
+      if (db) db.ref('loveSpace/moods/' + entry.id).set(entry);
+      closeModal('mood-modal');
+      showToast('已記錄心情天氣');
+    }
+
+    function renderMoodList() {
+      const container = document.getElementById('mood-list');
+      const sorted = [...moodsList].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      container.innerHTML = sorted.map(m => `
+        <div class="bg-white/80 rounded-2xl px-3.5 py-2.5 border border-rose-100 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-rose-800">${escapeHTML(m.weather)}</span>
+              <span class="text-[11px] text-rose-500 font-handwriting">${escapeHTML(m.date)}</span>
+            </div>
+            <p class="text-xs text-neutral-700 mt-0.5">${escapeHTML(m.note)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 勇氣星星罐
+    function openStarModal() { openModal('star-modal'); }
+
+    function saveStarEntry() {
+      const date = document.getElementById('star-date-input').value || getTodayStr();
+      const text = document.getElementById('star-text-input').value.trim();
+      if (!text) return showToast('寫下這顆星星的故事吧');
+
+      const entry = { id: 'star-' + Date.now(), date, text };
+      starsList.unshift(entry);
+      document.getElementById('star-text-input').value = '';
+      renderStarJar();
+      saveLocalState();
+      if (db) db.ref('loveSpace/stars/' + entry.id).set(entry);
+      closeModal('star-modal');
+      showToast('已放入一顆發光星星 ✨');
+    }
+
+    function renderStarJar() {
+      document.getElementById('star-count').textContent = starsList.length;
+      const jarEl = document.getElementById('visual-star-jar');
+      const starIcons = starsList.slice(0, 24).map((_, i) => {
+        const colors = ['text-amber-300', 'text-rose-300', 'text-yellow-200', 'text-purple-200'];
+        const c = colors[i % colors.length];
+        return `<span class="${c} text-base animate-pulse" style="animation-delay:${i * 0.2}s">★</span>`;
+      }).join('');
+      jarEl.innerHTML = `<div class="absolute top-0 inset-x-6 h-2 bg-amber-200/80 rounded-b"></div>${starIcons || '<span class="text-[11px] text-purple-200/60 my-auto">點擊右上角存入第一顆星星</span>'}`;
+
+      const listEl = document.getElementById('star-jar-list');
+      listEl.innerHTML = starsList.map(s => `
+        <div class="bg-purple-50/75 rounded-2xl px-3.5 py-2.5 border border-purple-100 flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] text-purple-600 font-handwriting">✨ ${escapeHTML(s.date)}</span>
+            <p class="text-xs text-purple-950 mt-0.5">${escapeHTML(s.text)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 大事記時間軸
+    function openMilestoneModal() { openModal('milestone-modal'); }
+
+    function saveMilestone() {
+      const date = document.getElementById('ms-date-input').value || getTodayStr();
+      const title = document.getElementById('ms-title-input').value.trim();
+      const desc = document.getElementById('ms-desc-input').value.trim();
+      if (!title) return showToast('請填寫標題');
+
+      const item = { id: 'ms-' + Date.now(), date, title, desc };
+      milestonesList.unshift(item);
+      document.getElementById('ms-title-input').value = '';
+      document.getElementById('ms-desc-input').value = '';
+      renderMilestones();
+      saveLocalState();
+      if (db) db.ref('loveSpace/milestones/' + item.id).set(item);
+      closeModal('milestone-modal');
+      showToast('已加入時間軸');
+    }
+
+    function renderMilestones() {
+      const container = document.getElementById('milestone-list');
+      const sorted = [...milestonesList].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      container.innerHTML = sorted.map(m => `
+        <div class="relative">
+          <span class="absolute -left-[25px] top-1 w-3 h-3 rounded-full bg-rose-400 ring-4 ring-rose-100"></span>
+          <span class="text-[11px] font-handwriting text-rose-500">${escapeHTML(m.date)}</span>
+          <h4 class="font-serif text-sm font-bold text-[#7A3544]">${escapeHTML(m.title)}</h4>
+          <p class="text-xs text-neutral-600 mt-0.5 leading-relaxed">${escapeHTML(m.desc || '')}</p>
+        </div>
+      `).join('');
+    }
+
+    // 時光膠囊
+    function openCapsuleModal() { openModal('capsule-modal'); }
+
+    function saveCapsule() {
+      const title = document.getElementById('cap-title-input').value.trim();
+      const unlockDate = document.getElementById('cap-unlock-input').value;
+      const content = document.getElementById('cap-content-input').value.trim();
+      if (!title || !unlockDate || !content) return showToast('請完整填寫標題、解鎖日期和內容');
+
+      const cap = { id: 'cap-' + Date.now(), title, unlockDate, content };
+      capsulesList.unshift(cap);
+      document.getElementById('cap-title-input').value = '';
+      document.getElementById('cap-content-input').value = '';
+      renderCapsules();
+      saveLocalState();
+      if (db) db.ref('loveSpace/capsules/' + cap.id).set(cap);
+      closeModal('capsule-modal');
+      showToast('時光膠囊已封存 ⏳');
+    }
+
+    function renderCapsules() {
+      const container = document.getElementById('capsule-list');
+      const today = getTodayStr();
+      container.innerHTML = capsulesList.map(c => {
+        const unlocked = today >= c.unlockDate;
+        return `
+          <div class="bg-purple-50/75 rounded-2xl p-3.5 border border-purple-200/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-serif text-sm font-bold text-purple-950">${unlocked ? '🔓' : '🔒'} ${escapeHTML(c.title)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-200/70 text-purple-900'}">
+                ${unlocked ? '已解鎖' : `解鎖日：${escapeHTML(c.unlockDate)}`}
+              </span>
+            </div>
+            ${unlocked
+              ? `<p class="text-xs text-purple-900 leading-relaxed whitespace-pre-line pt-1">${escapeHTML(c.content)}</p>`
+              : `<p class="text-[11px] text-purple-700/75 italic">信件已封存，等到 ${escapeHTML(c.unlockDate)} 就會自動開啟…</p>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 願望清單
+    function openWishModal() { openModal('wish-modal'); }
+
+    function saveWish() {
+      const title = document.getElementById('wish-title-input').value.trim();
+      const date = document.getElementById('wish-date-input').value || '';
+      if (!title) return showToast('請輸入願望內容');
+
+      const w = { id: 'w-' + Date.now(), title, date, done: false };
+      wishesList.unshift(w);
+      document.getElementById('wish-title-input').value = '';
+      renderWishes();
+      saveLocalState();
+      if (db) db.ref('loveSpace/wishes/' + w.id).set(w);
+      closeModal('wish-modal');
+      showToast('已加入願望清單');
+    }
+
+    function toggleWishDone(id) {
+      const target = wishesList.find(w => w.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      renderWishes();
+      saveLocalState();
+      if (db) db.ref('loveSpace/wishes/' + id + '/done').set(target.done);
+      if (target.done) showToast('太棒了！又一起完成一個小願望 🎉');
+    }
+
+    function renderWishes() {
+      const container = document.getElementById('wish-list');
+      container.innerHTML = wishesList.map(w => `
+        <div onclick="toggleWishDone('${w.id}')" class="cursor-pointer bg-white/85 rounded-2xl px-3.5 py-3 border ${w.done ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-100'} flex items-center justify-between gap-2 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs ${w.done ? 'bg-emerald-500 text-white' : 'border-2 border-rose-300'}">
+              ${w.done ? '✓' : ''}
+            </span>
+            <span class="text-xs font-medium ${w.done ? 'line-through text-neutral-400' : 'text-rose-950'} truncate">${escapeHTML(w.title)}</span>
+          </div>
+          ${w.date ? `<span class="text-[11px] text-rose-500 font-handwriting shrink-0">${escapeHTML(w.date)}</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 7. 私密拍立得相簿
+    // ==========================================
+    function openPhotoUploadModal() {
+      pendingUploadFiles = [];
+      document.getElementById('upload-preview-box').classList.remove('hidden');
+      document.getElementById('upload-preview-img').classList.add('hidden');
+      document.getElementById('photo-file-input').value = '';
+      openModal('upload-modal');
+    }
+
+    function handlePhotoSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      pendingUploadFiles = files;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('upload-preview-box').classList.add('hidden');
+        const img = document.getElementById('upload-preview-img');
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(files[0]);
+    }
+
+    function compressImageToDataURL(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadPhotos() {
+      if (!pendingUploadFiles.length) return showToast('請先從手機相簿選擇相片');
+      const btn = document.getElementById('upload-submit-btn');
+      btn.disabled = true;
+      btn.textContent = '正在處理與儲存相片...';
+
+      const date = document.getElementById('photo-date-input').value || getTodayStr();
+      const location = document.getElementById('photo-location-input').value.trim() || '我們的日常 ✨';
+      const caption = document.getElementById('photo-caption-input').value.trim() || '把這一刻好好珍藏起來';
+
+      try {
+        for (let i = 0; i < pendingUploadFiles.length; i++) {
+          const dataUrl = await compressImageToDataURL(pendingUploadFiles[i]);
+          const photoObj = {
+            id: 'photo-' + Date.now() + '-' + i,
+            dataUrl,
+            date,
+            location,
+            caption
+          };
+          photosList.unshift(photoObj);
+          if (db) {
+            await db.ref('loveSpace/photos/' + photoObj.id).set(photoObj);
+          }
+        }
+        saveLocalState();
+        renderPhotoGrid();
+        renderHeroSlideshow();
+        closeModal('upload-modal');
+        showToast(`成功保存 ${pendingUploadFiles.length} 張合照回憶！`);
+      } catch (err) {
+        console.error(err);
+        showToast('相片處理失敗，請重試');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '保存至我們的相簿';
+      }
+    }
+
+    function renderPhotoGrid() {
+      const grid = document.getElementById('photo-grid');
+      const sorted = [...photosList].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      if (!sorted.length) {
+        grid.innerHTML = `
+          <div class="col-span-2 glass-card rounded-3xl p-8 text-center space-y-2 border border-dashed border-rose-300">
+            <div class="text-3xl">📸</div>
+            <p class="font-serif text-sm font-bold text-[#7A3544]">還沒有上傳合照喔</p>
+            <p class="text-xs text-rose-800/70">點擊上方「手機揀相上傳」，把你哋嘅回憶放進拍立得相框吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = sorted.map((p, idx) => {
+        const rot = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+        return `
+          <div onclick="openLightbox('${p.id}')" class="polaroid-card relative cursor-pointer ${rot}">
+            <div class="washi-tape"></div>
+            <img src="${p.dataUrl}" alt="合照" class="w-full aspect-square object-cover rounded bg-rose-50" />
+            <div class="mt-2.5 px-0.5">
+              <div class="flex items-center justify-between text-[11px] text-rose-500 font-handwriting">
+                <span>${escapeHTML(p.date)}</span>
+                <span class="truncate max-w-[70px]">${escapeHTML(p.location)}</span>
+              </div>
+              <p class="font-handwriting text-sm text-neutral-800 mt-0.5 line-clamp-2">${escapeHTML(p.caption)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLightbox(photoId) {
+      const p = photosList.find(item => item.id === photoId);
+      if (!p) return;
+      currentLightboxPhotoId = photoId;
+      document.getElementById('lightbox-img').src = p.dataUrl;
+      document.getElementById('lightbox-date').textContent = p.date;
+      document.getElementById('lightbox-location').textContent = p.location;
+      document.getElementById('lightbox-caption').textContent = p.caption;
+      openModal('lightbox-modal');
+    }
+
+    function deleteCurrentPhoto() {
+      if (!currentLightboxPhotoId) return;
+      photosList = photosList.filter(p => p.id !== currentLightboxPhotoId);
+      saveLocalState();
+      renderPhotoGrid();
+      renderHeroSlideshow();
+      if (db) db.ref('loveSpace/photos/' + currentLightboxPhotoId).remove();
+      closeModal('lightbox-modal');
+      showToast('已刪除該張相片');
+    }
+
+    // ==========================================
+    // 8. 設定與一鍵匯出獨立 HTML 檔
+    // ==========================================
+    function openSettingsModal() {
+      document.getElementById('set-her-name').value = appConfig.herName || '';
+      document.getElementById('set-him-name').value = appConfig.himName || '';
+      document.getElementById('set-start-date').value = appConfig.startDate || '2025-12-26';
+      document.getElementById('set-passcode').value = appConfig.passcode || '';
+      document.getElementById('set-firebase-input').value = appConfig.firebaseUrl || '';
+      openModal('settings-modal');
+    }
+
+    function saveSettings() {
+      appConfig.herName = document.getElementById('set-her-name').value.trim() || '大口妹';
+      appConfig.himName = document.getElementById('set-him-name').value.trim() || '大口仔';
+      appConfig.startDate = document.getElementById('set-start-date').value || '2025-12-26';
+      appConfig.passcode = document.getElementById('set-passcode').value.trim();
+      appConfig.firebaseUrl = document.getElementById('set-firebase-input').value.trim();
+
+      saveLocalState();
+      applyConfigToUI();
+      if (db) {
+        db.ref('loveSpace/config').set({
+          herName: appConfig.herName,
+          himName: appConfig.himName,
+          startDate: appConfig.startDate
+        });
+      }
+      if (appConfig.firebaseUrl) {
+        connectFirebase(appConfig.firebaseUrl);
+      }
+      closeModal('settings-modal');
+      showToast('設定已保存並套用');
+    }
+
+    function downloadSelfHTML() {
+      saveSettings();
+      let htmlSource = document.documentElement.outerHTML;
+      const newEmbedded = `const EMBEDDED_CONFIG = ${JSON.stringify(appConfig, null, 2)};`;
+      htmlSource = htmlSource.replace(/const EMBEDDED_CONFIG = \{[\s\S]*?\};/, newEmbedded);
+      const blob = new Blob(['<!DOCTYPE html>\n' + htmlSource], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 index.html，可直接上傳至新 GitHub Repository！');
+    }
+
+    // ==========================================
+    // 9. 密碼鎖、Modal 與浪漫星光粒子畫布
+    // ==========================================
+    let enteredPin = '';
+    function checkPasscodeLock() {
+      if (appConfig.passcode && appConfig.passcode.length === 4) {
+        const overlay = document.getElementById('passcode-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+    }
+
+    function enterDigit(d) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += d;
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        if (enteredPin === appConfig.passcode) {
+          document.getElementById('passcode-overlay').classList.add('hidden');
+          document.getElementById('passcode-overlay').classList.remove('flex');
+        } else {
+          document.getElementById('passcode-error').textContent = '密碼不正確，再試一次 ♥';
+          setTimeout(() => {
+            enteredPin = '';
+            updatePinDots();
+            document.getElementById('passcode-error').textContent = '';
+          }, 700);
+        }
+      }
+    }
+
+    function backspaceDigit() { enteredPin = enteredPin.slice(0, -1); updatePinDots(); }
+    function clearDigits() { enteredPin = ''; updatePinDots(); }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#passcode-dots span');
+      dots.forEach((dot, i) => {
+        if (i < enteredPin.length) dot.classList.add('bg-rose-500', 'scale-110');
+        else dot.classList.remove('bg-rose-500', 'scale-110');
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-[-10px]');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function initCanvasParticles() {
+      const canvas = document.getElementById('romantic-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const particles = Array.from({ length: 24 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 3 + 1.5,
+        vy: Math.random() * 0.45 + 0.15,
+        vx: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.5 + 0.2,
+        isHeart: Math.random() > 0.65
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => {
+          p.y -= p.vy;
+          p.x += p.vx;
+          if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.isHeart ? '#E88D9E' : '#FFFFFF';
+          if (p.isHeart) {
+            ctx.font = `${Math.round(p.r * 3.5)}px serif`;
+            ctx.fillText('♥', p.x, p.y);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
